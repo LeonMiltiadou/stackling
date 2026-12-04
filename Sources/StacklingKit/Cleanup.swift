@@ -4,7 +4,7 @@ import AppKit
 /// the "this is a screenshot" flag macOS sets). It moves and renames with the file, so there's no separate
 /// database to fall out of step.
 struct UsageNote: Codable, Equatable {
-    /// Copies, drags out, shares and pins: the ways a shot does its job.
+    /// Copies and drags out: the ways a shot does its job.
     var uses = 0
     var lastUsed: Date?
     /// You said to keep it: clean-up never touches it.
@@ -55,7 +55,7 @@ enum Usage {
         write(note, to: url)
     }
 
-    /// The shot did its job: copied, dragged out, shared or pinned. Restarts its clean-up clock.
+    /// The shot did its job: copied or dragged out. Restarts its clean-up clock.
     static func used(_ url: URL, how: String, at date: Date = Date()) {
         update(url) { $0.uses += 1; $0.lastUsed = date }
         Log.library.debug("usage.used file=\(url.lastPathComponent, privacy: .public) how=\(how, privacy: .public)")
@@ -119,13 +119,12 @@ enum Cleanup {
             return plan.date <= now
         }
         guard !due.isEmpty else { return Log.library.debug("cleanup count=0") }
-        let action = Library.TidyAction.trash
         // Counted before they move: once in the Trash their notes can't be read here.
         let used = due.filter { Usage.read($0.url).uses > 0 }.count
         var done = 0
         for item in due {
             do {
-                try Library.tidyAway(item, action: action)
+                try Library.tidyAway(item)
                 done += 1
             } catch {
                 Log.library.error("cleanup.failed file=\(item.url.lastPathComponent, privacy: .public) error=\(error.localizedDescription, privacy: .public)")
@@ -133,8 +132,8 @@ enum Cleanup {
         }
         store.forget(due.map(\.url))
         LibraryIndex.shared.scheduleRescan()
-        Log.library.notice("cleanup count=\(done) failed=\(due.count - done) action=\(action.rawValue, privacy: .public)")
-        ActivityLog.record(.cleanup, ["count": done, "action": action.rawValue, "used": used])
+        Log.library.notice("cleanup count=\(done) failed=\(due.count - done)")
+        ActivityLog.record(.cleanup, ["count": done, "used": used])
     }
 
     /// The folder clean-up works in: the library's top level, and only while new shots save there.

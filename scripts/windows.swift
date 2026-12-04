@@ -6,7 +6,7 @@
 //   swift scripts/windows.swift          the real app
 //   swift scripts/windows.swift --dev    Stackling Dev (scripts/dev.sh), whose windows are never on screen
 //
-// Layers: 3 is the stack and floating panels, 25 the recording bar, 1000 the capture overlay.
+// Layers: 3 is the stack and floating panels, 1000 the capture overlay.
 // A stack that is ordered in but missing from the active desktop's list is stranded on another desktop.
 import AppKit
 

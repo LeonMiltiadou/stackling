@@ -47,7 +47,7 @@ print(f"\nStackling activity · {first:%d %b} → {last:%d %b} · {active_days} 
 
 # Captures
 done = by["capture.done"]
-modes = Counter(e.get("mode") + (" (recording)" if e.get("purpose") == "recording" else "") for e in done)
+modes = Counter(e.get("mode") or "?" for e in done)
 native = len(by["capture.native"])
 cancelled = len(by["capture.cancel"])
 total_caps = len(done) + native
@@ -108,9 +108,8 @@ if sessions:
     for e in sessions:
         tools.update(e.get("tools", {}))
     hows = Counter(e.get("how") for e in sessions)
-    beautified = sum(1 for e in sessions if e.get("beautify"))
     print(f"EDITOR   {len(sessions)} sessions, left by {' · '.join(f'{h} {c}' for h, c in hows.most_common())}"
-          f" · beautify {beautified} · tools: {' · '.join(f'{t} {c}' for t, c in tools.most_common()) or 'none'}")
+          f" · tools: {' · '.join(f'{t} {c}' for t, c in tools.most_common()) or 'none'}")
 cleared = sum(e.get("count", 0) for e in by["cleanup"])
 if cleared:
     print(f"CLEAN-UP cleared {cleared} shot(s)")

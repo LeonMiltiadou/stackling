@@ -48,7 +48,7 @@ final class CaptureController {
         isCapturing = true
         let screen = NSScreen.underMouse
         Log.capture.info("start mode=fullscreen screen=\(screen.displayID ?? 0)")
-        ActivityLog.record(.captureStart, ["mode": "fullscreen", "purpose": "screenshot"])
+        ActivityLog.record(.captureStart, ["mode": "fullscreen"])
         Task {
             defer { isCapturing = false }
             do {
@@ -57,7 +57,7 @@ final class CaptureController {
                     Log.capture.error("fullscreen.no-screen screen=\(screen.displayID ?? 0)")
                     return
                 }
-                ActivityLog.record(.captureDone, ["mode": "fullscreen", "purpose": "screenshot", "ms": 0])
+                ActivityLog.record(.captureDone, ["mode": "fullscreen", "ms": 0])
                 ScreenshotSaver.save(shot.image, pixelScale: screen.backingScaleFactor)
             } catch {
                 report(error)

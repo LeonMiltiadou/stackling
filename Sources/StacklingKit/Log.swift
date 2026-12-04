@@ -18,14 +18,12 @@ enum Log {
     static let stack = Logger(subsystem: subsystem, category: "stack")
     /// Frozen-screen picking and saving screenshots.
     static let capture = Logger(subsystem: subsystem, category: "capture")
-    /// Screen recordings and GIFs.
-    static let recording = Logger(subsystem: subsystem, category: "recording")
-    /// The screenshots folder: new files, filing, tidying, moving off the Desktop.
+    /// The screenshots folder: new files, tidying, moving off the Desktop.
     static let library = Logger(subsystem: subsystem, category: "library")
-    /// Copy, trash, pin, text, share: what you did with a card.
+    /// Copy, trash, and edit: what you did with a card.
     static let actions = Logger(subsystem: subsystem, category: "actions")
-    /// Global shortcuts and the keys on a hovered card.
+    /// Global shortcuts.
     static let keys = Logger(subsystem: subsystem, category: "keys")
-    /// The annotation editor and the recording preview.
+    /// The annotation editor.
     static let editor = Logger(subsystem: subsystem, category: "editor")
 }

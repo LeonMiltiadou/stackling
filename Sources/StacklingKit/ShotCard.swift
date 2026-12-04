@@ -71,14 +71,13 @@ struct ShotCard: View {
     }
 }
 
-/// The message in the middle of a card: a spinner while working, then a tick or a warning.
+/// The message in the middle of a card: a tick, or a warning.
 private struct ToastView: View {
     let toast: Toast
 
     var body: some View {
         HStack(spacing: 8) {
             switch toast.kind {
-            case .working: ProgressView().controlSize(.small)
             case .done: Image(systemName: "checkmark.circle.fill")
             case .failed: Image(systemName: "exclamationmark.circle.fill")
             }

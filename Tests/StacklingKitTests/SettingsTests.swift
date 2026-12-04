@@ -28,20 +28,27 @@ import Testing
     }
 
     /// Approved cut: menus keep area, window, full screen, Library, Settings, and clear, and lose record, Tidy, add, paste, and pins.
-    @MainActor @Test func theMenuKeepsCaptureAndDropsTheRemovedItems() {
+    /// Shortcuts live on the attributed title, so the title string alone would miss a leftover ⇧⌘7.
+    @MainActor @Test func theMenuKeepsCaptureAndDropsTheRemovedItems() throws {
+        let folder = try TempFolder()
+        let store = ShotStore()
+        store.add(try folder.file("Screenshot.png"))
+        let status = StatusMenu(store: store)
         let menu = NSMenu()
-        StatusMenu(store: ShotStore()).menuNeedsUpdate(menu)
-        let titles = menu.items.map(\.title)
+        status.menuNeedsUpdate(menu)
+        let titles = menu.items.map { $0.attributedTitle?.string ?? $0.title }
+        let dock = status.dockMenu().items.map { $0.attributedTitle?.string ?? $0.title }
         #expect(titles.contains { $0.hasPrefix("Capture Area") })
         #expect(titles.contains { $0.hasPrefix("Capture Window") })
         #expect(titles.contains { $0.hasPrefix("Capture Full Screen") })
         #expect(titles.contains("Open Library"))
         #expect(titles.contains("Settings…"))
-        #expect(titles.contains("Stack is empty"))
-        let removed = titles.filter { title in
+        #expect(titles.contains { $0.hasPrefix("Clear Stack") })
+        #expect(dock.contains { $0.hasPrefix("Clear Stack") })
+        let removed = (titles + dock).filter { title in
             ["Record", "Tidy", "Add to Stack", "Paste to Stack", "Pin"].contains { title.contains($0) }
         }
         #expect(removed.isEmpty)
-        #expect(!titles.contains { $0.contains("⇧⌘7") })
+        #expect(!(titles + dock).contains { $0.contains("⇧⌘7") })
     }
 }

@@ -146,7 +146,7 @@ struct LibraryGrid: NSViewRepresentable {
 
         func collectionView(_ collectionView: NSCollectionView, draggingSession session: NSDraggingSession,
                             endedAt screenPoint: NSPoint, dragOperation operation: NSDragOperation) {
-            // Any finished drag counts as a use. Drops onto a sidebar folder file the shot, and filed shots are never cleared anyway.
+            // Any finished drag counts as a use. A shot already in a folder is never cleared.
             if !operation.isEmpty { dragged.forEach { Usage.used($0, how: "library-drag") } }
             Log.library.info("library.drag count=\(self.dragged.count) operation=\(operation.rawValue)")
             if !operation.isEmpty { ActivityLog.record(.libraryDrag, ["count": dragged.count]) }
@@ -166,13 +166,6 @@ struct LibraryGrid: NSViewRepresentable {
             let chosen = selectedItems
             guard !chosen.isEmpty else { return }
             parent.notify(LibraryActions.copy(chosen) ? "Copied \(chosen.count == 1 ? "1 shot" : "\(chosen.count) shots")" : "Couldn't prepare images")
-        }
-
-        func putBackSelection() {
-            let chosen = selectedItems
-            guard !chosen.isEmpty else { return }
-            LibraryActions.addToStack(chosen)
-            parent.notify("Put back on the stack")
         }
 
         func menu(for chosen: [LibraryIndex.Item]) -> NSMenu {

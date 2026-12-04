@@ -1,7 +1,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// Every picture and video Stackling knows about: the whole library (inbox, your folders, the archive)
+/// Every picture Stackling knows about: the whole library (inbox and folders you already made)
 /// plus captures in the save folder when that's somewhere else. Kept up to date as files come and go.
 @MainActor
 final class LibraryIndex: ObservableObject {
@@ -24,7 +24,6 @@ final class LibraryIndex: ObservableObject {
 
         var id: URL { url }
         var name: String { url.deletingPathExtension().lastPathComponent }
-        var isArchived: Bool { folder?.hasPrefix(Library.archiveName) == true }
     }
 
     /// Newest first.
@@ -72,13 +71,6 @@ final class LibraryIndex: ObservableObject {
         }
     }
 
-    /// Top-level folders you've made, for the sidebar (not the archive).
-    var folders: [String] {
-        Set(items.compactMap { $0.folder?.split(separator: "/").first.map(String.init) })
-            .filter { $0 != Library.archiveName }
-            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-    }
-
     // MARK: Scanning
 
     private static func roots() -> [URL] {
@@ -87,7 +79,7 @@ final class LibraryIndex: ObservableObject {
         return saveIsInside ? [library] : [library, save]
     }
 
-    nonisolated private static func scan(roots: [URL], libraryRoot: URL, saveFolder: URL, usedDays: Int, untouchedDays: Int) -> [Item] {
+    nonisolated static func scan(roots: [URL], libraryRoot: URL, saveFolder: URL, usedDays: Int, untouchedDays: Int) -> [Item] {
         var items: [Item] = []
         var seen = Set<String>()
         let keys: [URLResourceKey] = [.isRegularFileKey, .creationDateKey]

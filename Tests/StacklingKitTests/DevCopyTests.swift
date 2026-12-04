@@ -53,12 +53,9 @@ import Testing
         let before = Outside.blocked.count
         Actions.edit(shot)
         LibraryWindowController.show()
-        let bugs = folder.url.appendingPathComponent("Bugs", isDirectory: true)
-        try FileManager.default.createDirectory(at: bugs, withIntermediateDirectories: true)
-        #expect(!Library.trashFolder(bugs))
+        Library.offerToClearDesktop(store: ShotStore())
         Uninstaller.confirmAndRun()
-        #expect(Array(Outside.blocked.dropFirst(before)) == ["editor", "library-window", "trash-folder-prompt", "uninstall-prompt"])
-        #expect(FileManager.default.fileExists(atPath: bugs.path))
+        #expect(Array(Outside.blocked.dropFirst(before)) == ["editor", "library-window", "clear-desktop-prompt", "uninstall-prompt"])
         #expect(FileManager.default.fileExists(atPath: shot.url.path))
         #expect(NSApplication.shared.windows.allSatisfy { !$0.isVisible })
     }

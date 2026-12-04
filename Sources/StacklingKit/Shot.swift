@@ -4,11 +4,9 @@ import Combine
 import QuickLookThumbnailing
 import SwiftUI
 
-/// A short message over a card, e.g. "Copied" or "Making GIF…".
+/// A short message over a card, e.g. "Copied".
 struct Toast: Equatable {
     enum Kind {
-        /// Still going: shows a spinner and stays up until something replaces it.
-        case working
         case done
         case failed
     }
@@ -40,7 +38,7 @@ final class Shot: ObservableObject, Identifiable {
 
     var isVideo: Bool { ["mov", "mp4", "m4v"].contains(url.pathExtension.lowercased()) }
     var isGIF: Bool { url.pathExtension.lowercased() == "gif" }
-    /// A plain image: something you can annotate, pin or read text from.
+    /// A plain image: something you can annotate.
     var isStill: Bool { !isVideo && !isGIF }
     var exists: Bool { FileManager.default.fileExists(atPath: url.path) }
 
@@ -51,11 +49,6 @@ final class Shot: ObservableObject, Identifiable {
         self.editsModified = Markup.sidecarURL(for: url).modificationDate
         self.kept = Usage.read(url).keep
         refresh()
-    }
-
-    func setKept(_ keep: Bool) {
-        kept = keep
-        Usage.setKeep(url, keep)
     }
 
     var hasMarkup: Bool { !(markup?.isEmpty ?? true) }
@@ -151,14 +144,11 @@ final class Shot: ObservableObject, Identifiable {
         }
     }
 
-    /// Something finished: "Copied", "GIF saved".
+    /// Something finished: "Copied".
     func flashDone(_ text: String) { show(Toast(text: text, kind: .done), for: Self.toastDuration) }
 
-    /// Something went wrong: "Couldn't make a GIF".
+    /// Something went wrong.
     func flashFailed(_ text: String) { show(Toast(text: text, kind: .failed), for: Self.toastDuration) }
-
-    /// Still working. Stays up until a done or failed message replaces it, or `timeout` passes in case nothing does.
-    func flashWorking(_ text: String, timeout: TimeInterval) { show(Toast(text: text, kind: .working), for: timeout) }
 
     /// Shows a short "done" message over the card. Kept for callers that predate `Toast`.
     func flash(_ message: String, for seconds: Double = Shot.toastDuration) {

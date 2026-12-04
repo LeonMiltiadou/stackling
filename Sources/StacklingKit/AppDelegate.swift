@@ -42,7 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.dev = dev ?? AppIdentity.current.isDev
     }
 
-    /// Tidy once shortly after launch, then every hour.
+    /// Clear loose inbox shots once shortly after launch, then every hour.
     private static let firstTidyDelay: TimeInterval = 10
     private static let tidyInterval: TimeInterval = 3600
     /// How long the stack has to sit still before it's written to disk.

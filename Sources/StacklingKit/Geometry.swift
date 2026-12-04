@@ -57,7 +57,7 @@ extension NSWindow.CollectionBehavior {
 }
 
 extension NSWindow {
-    /// The shared setup for Stackling's floating, see-through windows (the stack, the recording bar, outlines).
+    /// The shared setup for Stackling's floating, see-through windows (the stack and the capture overlay).
     func configureAsOverlay(level: NSWindow.Level, sharing: NSWindow.SharingType = .none, ignoresMouse: Bool = false) {
         self.level = level
         backgroundColor = .clear

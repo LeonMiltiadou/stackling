@@ -96,7 +96,7 @@ Click Stackling's **Dock icon** (or press `⌘L` while Stackling is in front) fo
 Double-click a screenshot, or press Edit, to open the editor. The tools each have a one-letter shortcut: **A**rrow,
 **R**ectangle, **T**ext, **H**ighlighter and redact (**X**), which covers part of the picture.
 
-Your edits stay editable. Reopen a screenshot any time and move or delete anything. Copy and drag always include your edits.
+Your edits stay editable. Reopen a screenshot any time. Hold Command and drag a mark to move it, then press Delete to remove it. Copy and drag always include your edits.
 
 ## Keeping things tidy
 

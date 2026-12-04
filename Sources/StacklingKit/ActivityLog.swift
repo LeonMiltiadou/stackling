@@ -27,7 +27,6 @@ enum ActivityLog {
         // Library
         case libraryOpen = "library.open", libraryOpenItem = "library.open-item", libraryCopy = "library.copy"
         case libraryDrag = "library.drag", libraryAddToStack = "library.add-to-stack"
-        case folderNew = "library.folder-new", folderRename = "library.folder-rename", folderTrash = "library.folder-trash"
         case cleanup = "cleanup", largeFile = "library.large-file"
         // What the stack did by itself, recorded only for Stackling Dev's checks
         case shrink = "stack.shrink", tuck = "stack.tuck", frame = "stack.frame", panelClick = "panel.click"

@@ -12,11 +12,6 @@ enum Actions {
         store.finish(shot, message: "Copied")
     }
 
-    /// Image data (with edits) for apps that paste pictures, plus the file for apps that take files.
-    static func writeToPasteboard(_ shot: Shot) {
-        Clipboard.write(shot: shot)
-    }
-
     /// Every shot as files, oldest first (edits drawn in), ready to drop into a chat in order.
     static func copyAll(_ shots: [Shot]) {
         let ordered = shots.sorted { $0.created < $1.created }

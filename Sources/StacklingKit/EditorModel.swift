@@ -133,10 +133,6 @@ final class EditorModel: ObservableObject {
         canRedo = !redoStack.isEmpty
     }
 
-    // Secrets
-
-    /// Finds keys, tokens, passwords and the like, and covers each with a solid block (one undo step).
-    /// Returns how many it covered.
     // Items
 
     func index(of id: UUID?) -> Int? {
@@ -174,10 +170,6 @@ final class EditorModel: ObservableObject {
         guard let i = index(of: selection) else { return }
         checkpoint()
         markup.items[i].offset(by: d)
-    }
-
-    func nextCounter() -> Int {
-        (markup.items.filter { $0.tool == .counter }.map(\.number).max() ?? 0) + 1
     }
 
     func updateBeautify(checkpoint save: Bool = true, _ change: (inout Beautify) -> Void) {

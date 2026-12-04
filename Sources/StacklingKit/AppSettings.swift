@@ -2,21 +2,14 @@ import Foundation
 
 /// Every UserDefaults key Stackling uses, in one place.
 enum DefaultsKey {
-    static let jevAutoFile = "jev.autoFile"
-    static let jevCheckSecrets = "jev.checkSecrets"
-    static let jevSpotJunk = "jev.spotJunk"
-    static let jevDescribePictures = "jev.describePictures"
     /// Keep a private, on-this-Mac diary of what you use (see `ActivityLog`).
     static let activityLog = "activityLog"
     static let migratedFromStackshot = "rename.fromStackshot"
-    static let claudeModel = "claudeModel"
-    static let showKeystrokes = "showKeystrokes"
     static let shrinkDelay = "fadeDelay"            // stored under its old name so existing choices carry over
     static let copyOnCapture = "copyOnCapture"
     /// Days before an untouched loose shot is cleared (the key predates "used" shots having their own).
     static let tidyAfterDays = "tidyAfterDays"
     static let cleanupUsedDays = "cleanupUsedDays"
-    static let tidyAction = "tidyAction"
     static let takeOverArea = "takeOverArea"
     static let keepNativeThumbnail = "leaveNativeThumbnail"
     static let welcomed = "welcomed.v2"

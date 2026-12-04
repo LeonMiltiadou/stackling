@@ -95,7 +95,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        // Items say for themselves whether they can be used (Paste to Stack, Clear Stack); don't let AppKit re-enable them.
+        // Items say for themselves whether they can be used (Clear Stack); don't let AppKit re-enable them.
         menu.autoenablesItems = false
         addCaptureItems(to: menu)
         menu.addItem(.separator())

@@ -74,8 +74,9 @@ struct LibraryView: View {
                     .id(noticeID)
             }
             Spacer()
-            if selection.isEmpty {
+            if selectedItems.isEmpty {
                 ActionPill(symbol: "folder", title: "Show in Finder", help: "Open the library folder") {
+                    guard Outside.allows("finder") else { return }
                     NSWorkspace.shared.open(Library.root)
                 }
             } else {
@@ -87,7 +88,9 @@ struct LibraryView: View {
                     show("Put back on the stack")
                 }
                 ActionPill(symbol: "arrow.up.forward.app", title: "Open", help: "Open the selected shot") {
-                    NSWorkspace.shared.open(selectedItems[0].url)
+                    if let item = selectedItems.first, selectedItems.count == 1 {
+                        LibraryActions.open(item)
+                    }
                 }
                 .disabled(selectedItems.count != 1)
             }
@@ -221,8 +224,7 @@ enum LibraryActions {
     static func open(_ item: LibraryIndex.Item) {
         Log.library.info("library.item-open kind=\(item.kind.rawValue, privacy: .public)")
         ActivityLog.record(.libraryOpenItem, ["kind": item.kind.rawValue])
-        guard Outside.allows("default-app") else { return }
-        NSWorkspace.shared.open(item.url)
+        Actions.edit(Shot(url: item.url, created: item.created))
     }
 
     static func addToStack(_ items: [LibraryIndex.Item]) {

@@ -9,10 +9,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     private static var openEditors: [String: EditorWindowController] = [:]
     private static func key(_ shot: Shot) -> String { shot.url.standardizedFileURL.path }
 
-    /// How the editor was left, for the activity log: copy, pin, flatten, or done (Done, ✕, Esc).
+    /// How the editor was left, for the activity log: copy, flatten, or done (Done, ✕, Esc).
     private var closedHow = "done"
 
-    /// The app you were in when the editor opened; Copy, Pin and Done take you back to it.
+    /// The app you were in when the editor opened; Copy and Done take you back to it.
     private var returnTo: NSRunningApplication?
 
     let model: EditorModel
