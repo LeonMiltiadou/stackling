@@ -71,18 +71,18 @@ import Testing
 
 @Suite struct PreferenceFileTests {
     @Test func suiteDeletesItsPreferenceFile() throws {
-        let name = "io.github.stackling.tests.cleanup-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defaults.set(true, forKey: "probe")
-        #expect(defaults.synchronize())
-        CFPreferencesSetAppValue("probe" as CFString, kCFBooleanTrue, name as CFString)
-        CFPreferencesAppSynchronize(name as CFString)
-        let url = TestPreferences.file(named: name)
-        #expect(FileManager.default.fileExists(atPath: url.path))
+        let before = TestPreferences.throwawayNames()
+        let suite = try TestPreferences.make()
+        suite.defaults.set(true, forKey: "probe")
+        #expect(suite.defaults.synchronize())
+        let file = URL(fileURLWithPath: suite.name + ".plist")
+        #expect(FileManager.default.fileExists(atPath: file.path))
+        #expect(!file.path.contains("/Library/Preferences/"))
 
-        TestPreferences.delete(name)
+        suite.remove()
 
-        #expect(!FileManager.default.fileExists(atPath: url.path))
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        #expect(TestPreferences.throwawayNames().subtracting(before).isEmpty)
         #expect(TestPreferences.isThrowaway("io.github.leonmiltiadou.stackling") == false)
     }
 }

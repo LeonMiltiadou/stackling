@@ -4,9 +4,9 @@ import Testing
 
 @Suite struct SettingsTests {
     @Test func registeredDefaultsMatchTheFirstLaunchExperience() throws {
-        let name = "StacklingTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { TestPreferences.delete(name) }
+        let suite = try TestPreferences.make()
+        defer { suite.remove() }
+        let defaults = suite.defaults
 
         defaults.set(2.0, forKey: DefaultsKey.shrinkDelay)
         AppSettings.registerDefaults(in: defaults)
