@@ -22,12 +22,6 @@ enum Library {
         Log.library.notice("adopt path=\(root.path, privacy: .public)")
     }
 
-    /// Whether a file is somewhere inside the library.
-    nonisolated static func contains(_ url: URL, root: URL? = nil) -> Bool {
-        let base = (root ?? Library.root).standardizedFileURL.path
-        return url.standardizedFileURL.path.hasPrefix(base + "/")
-    }
-
     // MARK: Moving files
 
     /// Moves a file and its sidecar into `folder`, picking a free name. Returns where it ended up.

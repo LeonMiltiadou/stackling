@@ -5,7 +5,7 @@ import SwiftUI
 struct LibraryGrid: NSViewRepresentable {
     let items: [LibraryIndex.Item]
     @Binding var selection: Set<URL>
-    /// Something happened worth a word in the header, e.g. "Moved 3 to the Trash".
+    /// Something happened worth a word in the header, e.g. "Copied 3 shots".
     let notify: (String) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }

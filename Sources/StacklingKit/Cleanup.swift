@@ -89,7 +89,7 @@ enum Cleanup {
     }
 
     nonisolated private static let day: TimeInterval = 86_400
-    /// How far ahead "Leaving Soon" in the library looks.
+    /// How many days ahead the tray marks a shot as leaving soon.
     nonisolated static let soonDays = 2
 
     /// When a loose shot will be cleared, or nil if it stays. Pure, so the rules can be tested directly.

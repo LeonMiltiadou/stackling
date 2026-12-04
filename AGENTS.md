@@ -22,8 +22,8 @@ test covering the logic or log output / an off-screen render showing it working.
 
 `ActivityLog.record(.event, details)` writes one JSON line per user action to
 `~/Library/Application Support/io.github.leonmiltiadou.stackling/activity.jsonl`, only while the
-setting is on. `ActivityLog.via("key"|"menu"|"drag"|…) { … }` tags how an action started (menus, card
-keys and hot keys already do). Add new features to `ActivityLog.Event` and record them; never log file
+setting is on. `ActivityLog.via("hotkey"|"menu"|"drag"|…) { … }` tags how an action started (menus
+and hot keys already do). Add new features to `ActivityLog.Event` and record them; never log file
 names, window titles or shot contents. `scripts/activity.sh [days]` summarises it, including features
 never used. Tests set `ActivityLog.testURL`.
 
@@ -92,7 +92,7 @@ SwiftUI ignores a `mouseDown` handed to its view. So nothing can really click it
 **Stackling Dev** (`DevCopy.swift`, `scripts/dev.sh`) is a hidden copy that checks the stack by using it:
 bundle id `io.github.leonmiltiadou.stackling.dev`, a throwaway home folder, its own library, logs,
 Keychain item, usage attribute and pasteboard (`AppIdentity`). Its launch runs only the hidden stack
-(`LaunchStep.plan(dev:)`): no menu bar or Dock icon, hot keys, card keys, screenshot settings, watcher,
+(`LaunchStep.plan(dev:)`): no menu bar or Dock icon, hot keys, screenshot settings, watcher,
 tidying. Every window, app, Finder, share sheet, dialog or capture overlay an action could
 open goes through `Outside` (anything new that opens one must ask it too), which Dev and the tests make
 inert, and Dev refuses to run otherwise. The stack runs on

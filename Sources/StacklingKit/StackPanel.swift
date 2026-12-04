@@ -67,7 +67,7 @@ final class StackPanelController {
     /// Where the pointer was at the last poll, to tell when it's heading for the stack.
     private var lastPointer: NSPoint?
 
-    // Tucking: the stack gets out of the way completely while an editor or preview window is in front,
+    // Tucking: the stack gets out of the way completely while an editor window is in front,
     // since both want the same bit of screen. A new shot still peeks in briefly so you see it land.
     private var tucked = false
     private var peekUntil = Date.distantPast
@@ -168,7 +168,7 @@ final class StackPanelController {
         shrinkIfIdle()
     }
 
-    /// Tucks the stack away while an editor or preview is in front, and brings it back after.
+    /// Tucks the stack away while an editor is in front, and brings it back after.
     /// Returns true if that changed, so this tick doesn't also shrink it.
     private func updateTucked() -> Bool {
         let tuck = Self.editorInFront && senses.now() > peekUntil
@@ -220,7 +220,7 @@ final class StackPanelController {
         }
     }
 
-    /// One of Stackling's own editor or preview windows is what you're looking at.
+    /// One of Stackling's own editor windows is what you're looking at.
     private static var editorInFront: Bool {
         guard NSApp.isActive, let key = NSApp.keyWindow, key.isVisible else { return false }
         return key.windowController is EditorWindowController
