@@ -4,12 +4,16 @@ import Testing
 
 @Suite struct SettingsTests {
     @Test func registeredDefaultsMatchTheFirstLaunchExperience() throws {
-        let name = "StacklingTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let suite = try TestPreferences.make()
+        defer { suite.remove() }
+        let defaults = suite.defaults
 
+        defaults.set(2.0, forKey: DefaultsKey.shrinkDelay)
         AppSettings.registerDefaults(in: defaults)
-        #expect(defaults.double(forKey: DefaultsKey.shrinkDelay) == 2)
+        #expect(defaults.double(forKey: DefaultsKey.shrinkDelay) == 2, "a saved shrink delay is left alone")
+        defaults.removeObject(forKey: DefaultsKey.shrinkDelay)
+        #expect(defaults.double(forKey: DefaultsKey.shrinkDelay) == 10)
+        #expect(AppSettings.shrinkChoices == [1, 2, 5, 10, 0])
         #expect(defaults.integer(forKey: DefaultsKey.tidyAfterDays) == 14, "untouched shots go after two weeks")
         #expect(defaults.integer(forKey: DefaultsKey.cleanupUsedDays) == 3, "used shots go three days after their last use")
         #expect(defaults.string(forKey: DefaultsKey.tidyAction) == Library.TidyAction.trash.rawValue)

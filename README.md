@@ -30,7 +30,7 @@ file lands on your Desktop with everything else. Stackling keeps it within reach
   when you want to post it somewhere.
 - **Hide secrets before you share.** One click blacks out passwords, API keys, emails and card numbers.
 - **Screen recordings too,** with a one-click GIF for Slack or GitHub.
-- **No more messy Desktop.** Shots go into a tidy folder and clean themselves up after a week.
+- **No more messy Desktop.** Shots go into a tidy folder and clean themselves up 3 days after use, or 14 days if untouched.
 
 It's small, it runs quietly in your menu bar, and nothing leaves your Mac unless you ask it to.
 
@@ -71,18 +71,18 @@ Each new shot slides into the stack. **Hover a card** to see what you can do wit
 | --- | --- |
 | **Copy** | Copies it, ready to paste anywhere |
 | **Drag** it | Drops it into any app: Slack, Mail, Figma, Finder… |
-| **Edit** (or click the picture) | Opens the editor to mark it up |
+| **Edit** (or double-click the picture) | Opens the editor to mark it up |
 | **Text** | Copies the words in the screenshot |
 | **📌** | Pins it on top of everything, handy for copying from one app into another |
 | **✕** | Takes it off the stack. The file stays safe |
 
-After a couple of quiet seconds the stack shrinks into a small box in its corner, though not while your
+After 10 quiet seconds the stack shrinks into a small box in its corner, though not while your
 pointer is on it or heading for it. Click it to open the stack again. If it's ever in your way, drag it anywhere by the **✥** handle on a card.
 
 **Not just new screenshots.** Anything can go in the stack and get the same treatment, like an image someone
 sent you, an old screenshot, a video to turn into a GIF, or a picture you copied:
 
-- Drop files on Stackling's **Dock icon**, or onto the stack itself
+- Drop files on Stackling's **Dock icon**
 - In Finder, right-click a file → **Open With → Stackling**
 - Menu bar icon → **Add to Stack…**, or **Paste to Stack** for whatever you've copied
 - Just cleared the stack? Menu bar icon → **Bring Back Last Shot**
@@ -126,7 +126,7 @@ place, grouped into Last 7 Days, Screenshots, Recordings, GIFs, your folders and
 
 ## Marking up
 
-Click a screenshot to open the editor. The tools each have a one-letter shortcut: **A**rrow,
+Double-click a screenshot, or press Edit, to open the editor. The tools each have a one-letter shortcut: **A**rrow,
 **R**ectangle, **O**val, **L**ine, **P**en, **T**ext, **N**umbered steps, **H**ighlighter and
 redact (**X**), which blurs out part of the picture.
 
@@ -143,7 +143,7 @@ redact (**X**), which blurs out part of the picture.
 Press `⇧⌘7`, then drag an area, click once for the whole screen, or press `Space` to pick a window.
 A small bar shows the time with a **Stop** button. Press `⇧⌘7` again to finish.
 
-Your recording lands in the stack. Click it to watch it, trim the start or end, or flip to the **GIF**
+Your recording lands in the stack. Double-click it, or press Preview, to watch it, trim the start or end, or flip to the **GIF**
 view to see exactly what you'd paste into Slack. The GIF is ready by the time you look, and it turns
 orange if it's over GitHub's 10 MB limit, so you can trim it shorter first. Trimming keeps the untrimmed
 original in the Trash, just in case. No sound is recorded.

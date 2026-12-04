@@ -16,7 +16,7 @@ extension NSView {
     }
 }
 
-/// Sits over the card image. Click opens it, drag carries the file into any app,
+/// Sits over the card image. Drag carries the file into any app,
 /// and it reports hover even when the panel isn't the key window.
 struct DragSurface: NSViewRepresentable {
     let shot: Shot
@@ -124,7 +124,8 @@ final class DragSurfaceView: NSView, NSDraggingSource {
     }
 
     override func mouseUp(with event: NSEvent) {
-        if mouseDownEvent != nil, !didDrag { onClick() }
+        // One click used to open the editor while you were only pointing at the card.
+        if mouseDownEvent != nil, !didDrag, event.clickCount == 2 { onClick() }
         mouseDownEvent = nil
     }
 
@@ -152,8 +153,14 @@ final class DragSurfaceView: NSView, NSDraggingSource {
 
     func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
         mouseDownEvent = nil
+        finishDrag(operation: operation, endedInsidePanel: window?.frame.contains(screenPoint) == true)
+    }
+
+    /// Releasing over the stack is not a hand-off. Accepting the card's own file used to take the card away.
+    func finishDrag(operation: NSDragOperation, endedInsidePanel: Bool) {
         shot?.dragEnded()
-        Log.actions.info("drag.ended operation=\(operation.rawValue) dropped=\(!operation.isEmpty)")
-        if !operation.isEmpty { onDropped(operation) }
+        Log.actions.info("drag.ended operation=\(operation.rawValue) inside=\(endedInsidePanel)")
+        guard !endedInsidePanel, !operation.isEmpty else { return }
+        onDropped(operation)
     }
 }

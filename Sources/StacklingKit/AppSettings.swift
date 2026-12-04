@@ -37,13 +37,16 @@ enum AppSettings {
     /// Defaults for settings that aren't simply false or zero. Takes a store so tests can use a throwaway one.
     static func registerDefaults(in defaults: UserDefaults = .standard) {
         defaults.register(defaults: [
-            DefaultsKey.shrinkDelay: 2.0,
+            DefaultsKey.shrinkDelay: 10.0,
             DefaultsKey.tidyAfterDays: 14,
             DefaultsKey.cleanupUsedDays: 3,
             DefaultsKey.tidyAction: Library.TidyAction.trash.rawValue,
             DefaultsKey.takeOverArea: true,
         ])
     }
+
+    /// Seconds the Shrink picker offers. 0 means never. The registered default is 10; a saved choice stays.
+    static let shrinkChoices: [Double] = [1, 2, 5, 10, 0]
 
     /// Seconds of quiet before the stack shrinks into a little box. 0 means never.
     static var shrinkDelay: Double {

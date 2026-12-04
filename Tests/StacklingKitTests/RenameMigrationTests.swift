@@ -13,23 +13,21 @@ import Testing
     }
 
     @Test func copiesOldSettingsWithoutOverwritingNewOnes() throws {
-        let oldDomain = "io.github.stackling.tests.old-\(UUID().uuidString)"
-        let newSuite = "io.github.stackling.tests.new-\(UUID().uuidString)"
-        let app = oldDomain as CFString
-        CFPreferencesSetAppValue("tidyAfterDays" as CFString, 30 as CFNumber, app)
-        CFPreferencesSetAppValue("original.location" as CFString, "__unset__" as CFString, app)
-        CFPreferencesSetAppValue("copyOnCapture" as CFString, kCFBooleanTrue, app)
-        CFPreferencesSetAppValue("askedScreenRecording" as CFString, kCFBooleanTrue, app)
-        CFPreferencesAppSynchronize(app)
-        let defaults = try #require(UserDefaults(suiteName: newSuite))
+        let old = try TestPreferences.make()
+        let suite = try TestPreferences.make()
         defer {
-            defaults.removePersistentDomain(forName: newSuite)
-            for key in ["tidyAfterDays", "original.location", "copyOnCapture", "askedScreenRecording"] { CFPreferencesSetAppValue(key as CFString, nil, app) }
-            CFPreferencesAppSynchronize(app)
+            old.remove()
+            suite.remove()
         }
+        old.defaults.set(30, forKey: "tidyAfterDays")
+        old.defaults.set("__unset__", forKey: "original.location")
+        old.defaults.set(true, forKey: "copyOnCapture")
+        old.defaults.set(true, forKey: "askedScreenRecording")
+        #expect(old.defaults.synchronize())
+        let defaults = suite.defaults
         defaults.set(false, forKey: "copyOnCapture")
 
-        let copied = RenameMigration.copySettings(into: defaults, domainName: newSuite, from: oldDomain)
+        let copied = RenameMigration.copySettings(into: defaults, domainName: suite.name, from: old.name)
 
         #expect(copied == 2)
         #expect(defaults.integer(forKey: "tidyAfterDays") == 30)

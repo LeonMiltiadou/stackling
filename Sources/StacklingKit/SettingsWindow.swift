@@ -201,17 +201,23 @@ private struct SettingsView: View {
         .frame(width: SettingsWindowController.size.width, height: SettingsWindowController.size.height)
     }
 
+    private static func shrinkLabel(_ seconds: Double) -> String {
+        switch seconds {
+        case 1: return "After 1 second"
+        case 0: return "Never"
+        default: return "After \(Int(seconds)) seconds"
+        }
+    }
+
     // MARK: General
 
     private var general: some View {
         Form {
             Section {
                 Picker("Shrink the stack", selection: Binding(get: { model.shrinkAfter }, set: { model.shrinkAfter = $0 })) {
-                    Text("After 1 second").tag(1.0)
-                    Text("After 2 seconds").tag(2.0)
-                    Text("After 5 seconds").tag(5.0)
-                    Text("After 10 seconds").tag(10.0)
-                    Text("Never").tag(0.0)
+                    ForEach(AppSettings.shrinkChoices, id: \.self) { seconds in
+                        Text(Self.shrinkLabel(seconds)).tag(seconds)
+                    }
                 }
                 Toggle("Copy new shots to the clipboard", isOn: Binding(get: { model.copyOnCapture }, set: { model.copyOnCapture = $0 }))
             } footer: {
