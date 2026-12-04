@@ -124,7 +124,7 @@ place, grouped into Last 7 Days, Screenshots, Recordings, GIFs, your folders and
 
 ## Marking up
 
-Click a screenshot to open the editor. The tools each have a one-letter shortcut: **A**rrow,
+Double-click a screenshot, or press Edit, to open the editor. The tools each have a one-letter shortcut: **A**rrow,
 **R**ectangle, **O**val, **L**ine, **P**en, **T**ext, **N**umbered steps, **H**ighlighter and
 redact (**X**), which blurs out part of the picture.
 
@@ -141,7 +141,7 @@ redact (**X**), which blurs out part of the picture.
 Press `⇧⌘7`, then drag an area, click once for the whole screen, or press `Space` to pick a window.
 A small bar shows the time with a **Stop** button. Press `⇧⌘7` again to finish.
 
-Your recording lands in the stack. Click it to watch it, trim the start or end, or flip to the **GIF**
+Your recording lands in the stack. Double-click it, or press Preview, to watch it, trim the start or end, or flip to the **GIF**
 view to see exactly what you'd paste into Slack. The GIF is ready by the time you look, and it turns
 orange if it's over GitHub's 10 MB limit, so you can trim it shorter first. Trimming keeps the untrimmed
 original in the Trash, just in case. No sound is recorded.

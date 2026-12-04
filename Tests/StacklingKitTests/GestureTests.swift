@@ -22,9 +22,14 @@ import Testing
             }
         }
 
-        view.finishDrag(operation: .copy, endedInsidePanel: true, droppedURLs: [url])
-
+        view.finishDrag(operation: .copy, endedInsidePanel: true)
         #expect(store.shots.contains { $0.url == url })
+
+        view.finishDrag(operation: [], endedInsidePanel: false)
+        #expect(store.shots.contains { $0.url == url })
+
+        view.finishDrag(operation: .copy, endedInsidePanel: false)
+        #expect(!store.shots.contains { $0.url == url })
     }
 
     @Test func oneClickDoesNotOpenTheEditorButDoubleClickAndEditDo() throws {
@@ -37,14 +42,30 @@ import Testing
         view.onClick = { Actions.edit(shot) }
         let before = Outside.blocked.count
 
-        view.handlePictureClick(clickCount: 1)
+        click(view, count: 1)
         #expect(Outside.blocked.dropFirst(before).isEmpty)
 
-        view.handlePictureClick(clickCount: 2)
+        click(view, count: 2)
+        #expect(Outside.blocked.dropFirst(before) == ["editor"])
+
+        click(view, count: 3)
         #expect(Outside.blocked.dropFirst(before) == ["editor"])
 
         Actions.edit(shot)
         #expect(Outside.blocked.dropFirst(before) == ["editor", "editor"])
+    }
+
+    private func click(_ view: DragSurfaceView, count: Int) {
+        let down = NSEvent.mouseEvent(
+            with: .leftMouseDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: 0, context: nil, eventNumber: 1, clickCount: count, pressure: 1
+        )!
+        let up = NSEvent.mouseEvent(
+            with: .leftMouseUp, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: 0, context: nil, eventNumber: 1, clickCount: count, pressure: 1
+        )!
+        view.mouseDown(with: down)
+        view.mouseUp(with: up)
     }
 }
 
