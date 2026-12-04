@@ -23,9 +23,8 @@ import Testing
         CFPreferencesAppSynchronize(app)
         let defaults = try #require(UserDefaults(suiteName: newSuite))
         defer {
-            defaults.removePersistentDomain(forName: newSuite)
-            for key in ["tidyAfterDays", "original.location", "copyOnCapture", "askedScreenRecording"] { CFPreferencesSetAppValue(key as CFString, nil, app) }
-            CFPreferencesAppSynchronize(app)
+            TestPreferences.delete(newSuite)
+            TestPreferences.delete(oldDomain)
         }
         defaults.set(false, forKey: "copyOnCapture")
 

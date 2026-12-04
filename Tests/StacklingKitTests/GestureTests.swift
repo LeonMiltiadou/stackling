@@ -1,0 +1,67 @@
+import AppKit
+import Foundation
+import Testing
+@testable import StacklingKit
+
+/// A drag that ends on the stack keeps the shot, and the editor opens by double-click or Edit.
+@MainActor
+@Suite struct GestureTests {
+    @Test func droppingTheShotsOwnURLOnTheStackLeavesIt() throws {
+        let folder = try TempFolder()
+        let store = ShotStore()
+        let url = try folder.file("Screenshot a.png")
+        #expect(store.add(url))
+        let shot = try #require(store.shots.first)
+        let view = DragSurfaceView()
+        view.shot = shot
+        view.onDropped = { operation in
+            if operation.contains(.delete) {
+                store.trash(shot)
+            } else {
+                store.dismiss(shot)
+            }
+        }
+
+        view.finishDrag(operation: .copy, endedInsidePanel: true, droppedURLs: [url])
+
+        #expect(store.shots.contains { $0.url == url })
+    }
+
+    @Test func oneClickDoesNotOpenTheEditorButDoubleClickAndEditDo() throws {
+        Outside.makeInert()
+        let folder = try TempFolder()
+        let url = try folder.file("Screenshot a.png")
+        let shot = Shot(url: url)
+        let view = DragSurfaceView()
+        view.shot = shot
+        view.onClick = { Actions.edit(shot) }
+        let before = Outside.blocked.count
+
+        view.handlePictureClick(clickCount: 1)
+        #expect(Outside.blocked.dropFirst(before).isEmpty)
+
+        view.handlePictureClick(clickCount: 2)
+        #expect(Outside.blocked.dropFirst(before) == ["editor"])
+
+        Actions.edit(shot)
+        #expect(Outside.blocked.dropFirst(before) == ["editor", "editor"])
+    }
+}
+
+@Suite struct PreferenceFileTests {
+    @Test func suiteDeletesItsPreferenceFile() throws {
+        let name = "io.github.stackling.tests.cleanup-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defaults.set(true, forKey: "probe")
+        #expect(defaults.synchronize())
+        CFPreferencesSetAppValue("probe" as CFString, kCFBooleanTrue, name as CFString)
+        CFPreferencesAppSynchronize(name as CFString)
+        let url = TestPreferences.file(named: name)
+        #expect(FileManager.default.fileExists(atPath: url.path))
+
+        TestPreferences.delete(name)
+
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+        #expect(TestPreferences.isThrowaway("io.github.leonmiltiadou.stackling") == false)
+    }
+}

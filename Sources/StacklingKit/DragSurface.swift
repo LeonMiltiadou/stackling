@@ -16,7 +16,14 @@ extension NSView {
     }
 }
 
-/// Sits over the card image. Click opens it, drag carries the file into any app,
+/// Releasing over the stack is not a hand-off: the stack used to accept the card's own file, and that drop took the card away.
+enum CardDragRelease {
+    static func dismisses(operation: NSDragOperation, endedInsidePanel: Bool) -> Bool {
+        !endedInsidePanel && !operation.isEmpty
+    }
+}
+
+/// Sits over the card image. Drag carries the file into any app,
 /// and it reports hover even when the panel isn't the key window.
 struct DragSurface: NSViewRepresentable {
     let shot: Shot
@@ -124,8 +131,16 @@ final class DragSurfaceView: NSView, NSDraggingSource {
     }
 
     override func mouseUp(with event: NSEvent) {
-        if mouseDownEvent != nil, !didDrag { onClick() }
+        if mouseDownEvent != nil, !didDrag {
+            handlePictureClick(clickCount: event.clickCount)
+        }
         mouseDownEvent = nil
+    }
+
+    /// A single click used to open the editor while you were only pointing at the card.
+    func handlePictureClick(clickCount: Int) {
+        guard clickCount >= 2 else { return }
+        onClick()
     }
 
     private func startDrag(with event: NSEvent) {
@@ -152,8 +167,24 @@ final class DragSurfaceView: NSView, NSDraggingSource {
 
     func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
         mouseDownEvent = nil
+        let inside = window?.frame.contains(screenPoint) == true
+        let dropped = session.draggingPasteboard.readObjects(
+            forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]
+        ) as? [URL] ?? []
+        finishDrag(operation: operation, endedInsidePanel: inside, droppedURLs: dropped)
+    }
+
+    func finishDrag(operation: NSDragOperation, endedInsidePanel: Bool, droppedURLs: [URL]) {
         shot?.dragEnded()
-        Log.actions.info("drag.ended operation=\(operation.rawValue) dropped=\(!operation.isEmpty)")
-        if !operation.isEmpty { onDropped(operation) }
+        let ownFile = droppedURLs.contains { url in
+            guard let shot else { return false }
+            return url.standardizedFileURL.path == shot.url.standardizedFileURL.path
+        }
+        // The pasteboard always carries the shot's file, including a drop into another app.
+        // Treat that file as a stack drop only while the pointer is still over the panel.
+        let backOnStack = endedInsidePanel && ownFile
+        Log.actions.info("drag.ended operation=\(operation.rawValue) inside=\(endedInsidePanel) own=\(ownFile)")
+        guard !backOnStack, CardDragRelease.dismisses(operation: operation, endedInsidePanel: endedInsidePanel) else { return }
+        onDropped(operation)
     }
 }

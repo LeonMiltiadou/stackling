@@ -20,10 +20,6 @@ struct StackView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-        // Drop pictures or videos from anywhere onto the stack to add them.
-        .dropDestination(for: URL.self) { urls, _ in
-            Importer.add(urls, from: "stack-drop") > 0
-        }
         .onPreferenceChange(StackTargetFrames.self) { frames in
             MainActor.assumeIsolated { store.targetFrames = frames }
         }
