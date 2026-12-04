@@ -147,10 +147,16 @@ extension URL {
     }
     var creationDate: Date? { (try? resourceValues(forKeys: [.creationDateKey]))?.creationDate }
 
+    /// Logical size in bytes, or nil if the file can't be read.
+    var fileByteCount: Int64? {
+        guard let bytes = (try? resourceValues(forKeys: [.fileSizeKey]))?.fileSize else { return nil }
+        return Int64(bytes)
+    }
+
     /// "3.4 MB", or nil if the file can't be read.
     var formattedFileSize: String? {
-        guard let bytes = (try? resourceValues(forKeys: [.fileSizeKey]))?.fileSize else { return nil }
-        return ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+        guard let bytes = fileByteCount else { return nil }
+        return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
     }
 }
 

@@ -53,6 +53,8 @@ final class ScreenshotWatcher {
     private var locationTimer: Timer?
 
     private let mediaTypes: Set<String> = ["png", "jpg", "jpeg", "heic", "tiff", "tif", "gif", "pdf", "bmp", "mov", "mp4"]
+    /// A movie that newly appears is a capture even when its creation date is old. Stills keep the 30-second rule.
+    private static let movieExtensions: Set<String> = ["mov", "mp4"]
 
     /// How often to check whether the save folder moved (the ⌘⇧5 toolbar can change it behind our back).
     private static let locationCheckInterval: TimeInterval = 3
@@ -86,13 +88,18 @@ final class ScreenshotWatcher {
     }
 
     private func watch(_ url: URL) {
-        folder = url
-        known.removeAll()
-        for item in listing() { known[item.url] = item.modified }
+        rememberExisting(in: url)
         Log.library.notice("watch.start path=\(url.path, privacy: .public) existing=\(self.known.count)")
         watcher = FolderWatcher(url: url) { [weak self] in
             MainActor.assumeIsolated { self?.scan() }
         }
+    }
+
+    /// Files already in `url` stay unimported. A later scan adds only what appears after this.
+    func rememberExisting(in url: URL) {
+        folder = url
+        known.removeAll()
+        for item in listing() { known[item.url] = item.modified }
     }
 
     private struct Item { let url: URL; let created: Date; let modified: Date }
@@ -112,7 +119,7 @@ final class ScreenshotWatcher {
         }
     }
 
-    func scan() {
+    func scan(now: Date = Date()) {
         let startedWatching = launched.addingTimeInterval(-Self.launchGrace)
         for item in listing() {
             if let previous = known[item.url] {
@@ -122,11 +129,25 @@ final class ScreenshotWatcher {
                 }
                 continue
             }
-            let age = Date().timeIntervalSince(item.created)
-            let fresh = item.created > startedWatching && age < Self.freshAge
-            guard fresh, mediaTypes.contains(item.url.pathExtension.lowercased()) else {
+            let ext = item.url.pathExtension.lowercased()
+            guard mediaTypes.contains(ext) else {
                 known[item.url] = item.modified
-                Log.library.debug("watch.skipped file=\(item.url.lastPathComponent, privacy: .public) reason=\(fresh ? "not-media" : "not-fresh", privacy: .public)")
+                Log.library.debug("watch.skipped file=\(item.url.lastPathComponent, privacy: .public) reason=not-media")
+                continue
+            }
+            // macOS dates a recording from when it started and moves the finished file in one step,
+            // so a long native movie is already older than 30 seconds when it first appears.
+            if Self.movieExtensions.contains(ext) {
+                known[item.url] = item.modified
+                Log.library.notice("capture.new file=\(item.url.lastPathComponent, privacy: .public) kind=movie")
+                addWhenReady(item.url, created: item.created)
+                continue
+            }
+            let age = now.timeIntervalSince(item.created)
+            let fresh = item.created > startedWatching && age < Self.freshAge
+            guard fresh else {
+                known[item.url] = item.modified
+                Log.library.debug("watch.skipped file=\(item.url.lastPathComponent, privacy: .public) reason=not-fresh")
                 continue
             }
             if CaptureFile.isCapture(item.url) {

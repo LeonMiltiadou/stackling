@@ -63,6 +63,8 @@ Requires macOS 14 (Sonoma) or newer. Works on Apple Silicon and Intel Macs.
 | `⇧⌘3` / `⇧⌘5` | The Mac's own tools still work, and their shots land in the stack too |
 | Dock icon (or `⌘L` in Stackling) | Open the library of everything you've captured |
 
+A finished recording from the Mac's own tools joins the stack when the file appears, even if the recording ran longer than 30 seconds. A still still has to be under 30 seconds old. Files already in the save folder when Stackling starts watching are left alone.
+
 Each new shot slides into the stack. **Hover a card** to see what you can do with it:
 
 | Do this | What happens |
@@ -164,6 +166,8 @@ Screenshots save to **Pictures › Stackling** instead of your Desktop.
   They go to the Trash (restorable for 30 days), or to monthly **Archive** folders if you'd rather.
   **Leaving Soon** in the library shows what's next. To hold on to a shot, press `K` on its card or
   choose **Keep** from its menu. Change the timings in **Settings → Library**.
+
+  On launch, Stackling shows any file over 1 GB anywhere in the library, folders included, so a huge recording that was filed away isn't hidden.
 - **File Into** (in a card's **⋯** menu) puts a shot in a folder of its own. Those are never cleared out.
 - Got a Desktop full of old screenshots? **Settings → Library → Move Desktop Screenshots Into the Library…**
   moves them in one go (it asks first, and only moves screenshots).
@@ -172,7 +176,7 @@ Screenshots save to **Pictures › Stackling** instead of your Desktop.
 ask it to look at your loose screenshots and recordings and suggest a clear name and a folder for each:
 
 1. Click **✨ Tidy** on the stack (next to Clear all), or **Tidy with Claude…** in the menu bar
-2. Check the list: change any name or folder, or untick anything you'd rather leave
+2. Check the list: each row shows the file's size. Change any name or folder, or untick anything you'd rather leave. A file over 1 GB starts unticked, so it is filed only if you tick it
 3. Click **Apply**. Nothing moves before that
 
 For one shot, choose **✨ Name with Claude** from its **⋯** menu. The ✨ buttons only appear once

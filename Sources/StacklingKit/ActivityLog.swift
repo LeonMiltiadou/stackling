@@ -41,6 +41,7 @@ enum ActivityLog {
         case folderRename = "library.folder-rename", folderTrash = "library.folder-trash"
         // Helpers
         case tidyOpen = "tidy.open", tidyApply = "tidy.apply", autoFile = "autofile", cleanup = "cleanup"
+        case largeFile = "library.large-file"
         // What the stack did by itself, recorded only for Stackling Dev's checks
         case shrink = "stack.shrink", tuck = "stack.tuck", frame = "stack.frame", panelClick = "panel.click"
 
