@@ -43,7 +43,6 @@ struct ShotCard: View {
                 },
                 onHover: { h in
                     withAnimation(.easeOut(duration: 0.14)) { hovering = h }
-                    if h { CardKeys.hover(shot) } else { CardKeys.leave(shot) }
                 }
             )
 
@@ -150,121 +149,26 @@ private struct CardControls: View {
 
             VStack {
                 HStack {
-                    RoundIcon(symbol: "xmark", help: "Dismiss (\(CardKeys.dismiss.label)). The file stays on disk") { store.dismissByHand(shot) }
+                    RoundIcon(symbol: "xmark", help: "Dismiss. The file stays on disk") { store.dismissByHand(shot) }
                     Spacer()
                     MoveControls(store: store)
                     Spacer()
-                    if shot.isStill {
-                        RoundIcon(symbol: "pin", help: "Pin to screen: floats above everything (\(CardKeys.pin.label))") { Actions.pin(shot) }
-                    }
-                    RoundIcon(symbol: "trash", help: "Move to Trash (\(CardKeys.trash.label))") { store.trash(shot) }
+                    RoundIcon(symbol: "trash", help: "Move to Trash") { store.trash(shot) }
                 }
                 Spacer()
                 HStack(spacing: 6) {
-                    ActionPill(symbol: "doc.on.doc", title: "Copy", help: "Copy \(shot.isVideo ? "the video" : "image") (\(CardKeys.copy.label)). Hold ⌥ to keep it in the stack") {
+                    ActionPill(symbol: "doc.on.doc", title: "Copy", help: "Copy \(shot.isVideo ? "the video" : "image"). Hold ⌥ to keep it in the stack") {
                         Actions.copy(shot)
                     }
                     if shot.isStill {
-                        ActionPill(symbol: "pencil.tip.crop.circle", title: "Edit", help: "Annotate, redact, beautify (\(CardKeys.edit.label) or \(CardKeys.space.label))") {
+                        ActionPill(symbol: "pencil.tip.crop.circle", title: "Edit", help: "Annotate or redact. Double-click the picture, or press Edit") {
                             Actions.edit(shot)
-                        }
-                    } else {
-                        ActionPill(symbol: "play.fill", title: "Preview", help: shot.isVideo ? "Watch it, see the GIF version, trim the ends (\(CardKeys.space.label))" : "Watch the GIF (\(CardKeys.space.label))") {
-                            Actions.edit(shot)
-                        }
-                    }
-                    if shot.isVideo {
-                        ActionPill(symbol: "photo.stack", title: "GIF", help: "Copy as a looping GIF, for Slack or GitHub (\(CardKeys.copyGIF.label))") {
-                            Actions.copyGIF(shot)
-                        }
-                    }
-                    if shot.isStill {
-                        ActionPill(symbol: "text.viewfinder", title: "Text", help: "Copy the text in this screenshot (\(CardKeys.copyText.label))") {
-                            Actions.copyText(shot)
                         }
                     }
                     Spacer(minLength: 0)
-                    MoreMenu(shot: shot, store: store)
                 }
             }
             .padding(10)
         }
-    }
-}
-
-private struct MoreMenu: View {
-    @ObservedObject var shot: Shot
-    let store: ShotStore
-
-    var body: some View {
-        Menu {
-            let folders = Library.folders()
-            Menu("File Into") {
-                ForEach(folders, id: \.self) { folder in
-                    Button(folder.lastPathComponent) { Actions.file(shot, into: folder) }
-                }
-                if !folders.isEmpty { Divider() }
-                MenuItem("New Folder…") { Actions.fileIntoNewFolder(shot) }
-            }
-            if ClaudeCode.isInstalled {
-                Button {
-                    Actions.nameWithClaude(shot)
-                } label: {
-                    Label("Name with Claude", systemImage: "sparkles")
-                }
-            }
-            MenuItem("Move to…") { Actions.moveTo(shot) }
-            MenuItem(shot.kept ? "Don't Keep" : "Keep (Never Clear Out)") { Actions.toggleKeep(shot) }
-            MenuItem("Show in Finder") { Actions.reveal(shot) }
-            if shot.isVideo {
-                MenuItem("Open in QuickTime") { Actions.openInQuickTime(shot) }
-                MenuItem("Copy as GIF") { Actions.copyGIF(shot) }
-                MenuItem("Save as GIF") { Actions.saveGIF(shot) }
-            } else {
-                MenuItem("Open in Preview") { Actions.openInPreview(shot) }
-            }
-            if shot.isStill {
-                MenuItem("Pin to Screen") { Actions.pin(shot) }
-            }
-            if shot.hasMarkup {
-                MenuItem("Save Edits Into Image") { Actions.flatten(shot) }
-            }
-            Menu("Share") {
-                ForEach(Actions.shareServices(for: shot), id: \.title) { service in
-                    Button {
-                        Actions.share(shot, with: service)
-                    } label: {
-                        Label { Text(service.title) } icon: { Image(nsImage: service.image) }
-                    }
-                }
-            }
-            MenuItem("Copy File Path") { Actions.copyPath(shot) }
-            Divider()
-            MenuItem("Dismiss") { store.dismissByHand(shot) }
-            Button("Move to Trash", role: .destructive) { store.trash(shot) }
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 13, weight: .bold))
-        }
-        .menuStyle(.button)
-        .buttonStyle(PillButtonStyle(compact: true))
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help("More")
-    }
-}
-
-/// A card-menu item whose action is noted in the activity log as coming from the ⋯ menu.
-private struct MenuItem: View {
-    let title: String
-    let action: () -> Void
-
-    init(_ title: String, action: @escaping () -> Void) {
-        self.title = title
-        self.action = action
-    }
-
-    var body: some View {
-        Button(title) { ActivityLog.via("card-menu", action) }
     }
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stackling · A little stack that keeps your screenshots</title>
-<meta name="description" content="A free, open-source app for Mac. Every screenshot and screen recording you take waits in a neat stack in the corner of your screen until you're ready to use it.">
+<meta name="description" content="A free, open-source app for Mac. Every screenshot you take waits in a neat stack in the corner of your screen until you're ready to use it.">
 <meta property="og:title" content="Stackling">
 <meta property="og:description" content="A little stack that keeps your screenshots. Free and open source, for Mac.">
 <meta property="og:image" content="https://stackling.leonm.co.uk/images/icon.png">
@@ -81,10 +81,6 @@ nav .links a:hover{color:var(--ink)}
 .captions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .captions button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid #3A3566;border-radius:999px;padding:6px 12px;background:transparent;color:#C9C4F2;cursor:pointer}
 .captions button[aria-pressed="true"]{background:#9C8CFF;color:#140F33;border-color:#9C8CFF}
-.rec{display:grid;gap:18px;justify-items:center;padding-block:18px}
-.rec img.bar{width:min(240px,70%)}
-.rec img.caps{width:min(320px,90%)}
-.rec .label{color:#A6A1CC;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
 .howto div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--muted)}
 .howto strong{display:block;color:var(--ink);font-size:15.5px;margin-bottom:2px}
@@ -133,14 +129,6 @@ section h2{font-size:clamp(32px,4vw,44px);margin-top:8px}
 .mini-demo .arrow{font-family:var(--f-display);font-size:28px;color:var(--muted)}
 .mini-demo .full{width:200px}
 
-.secrets{display:grid;gap:12px;width:100%}
-.secrets .toggle{justify-self:center;display:inline-flex;gap:0;border-radius:999px;border:1px solid #3A3566;overflow:hidden}
-.secrets .toggle button{font:inherit;font-size:14px;font-weight:700;border:0;padding:8px 16px;background:transparent;color:#C9C4F2;cursor:pointer}
-.secrets .toggle button[aria-pressed="true"]{background:#9C8CFF;color:#140F33}
-.secrets figure{margin:0;position:relative;border-radius:12px;overflow:hidden}
-.secrets figure img{width:100%;transition:opacity .25s ease}
-.secrets figure img.after{position:absolute;inset:0}
-
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
 .tile h3{font-size:20px}
@@ -188,7 +176,7 @@ footer a{color:var(--muted)}
     <div>
       <h1>Stackling</h1>
       <p class="tag">A little stack that keeps your screenshots.</p>
-      <p class="lede">Every screenshot and screen recording you take waits in a neat stack in the corner of your Mac until you're ready to use it.</p>
+      <p class="lede">Every screenshot you take waits in a neat stack in the corner of your Mac until you're ready to use it.</p>
       <div class="actions">
         <a class="btn primary" href="https://github.com/LeonMiltiadou/stackling/releases/latest/download/Stackling.zip">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
@@ -207,11 +195,11 @@ footer a{color:var(--muted)}
   <section id="how" aria-labelledby="how-title">
     <p class="eyebrow">How it works</p>
     <h2 id="how-title">Take it now, deal with it later</h2>
-    <p class="intro">On a Mac, a screenshot's thumbnail slides away after a few seconds and the file joins the pile on your Desktop. Stackling keeps it within reach instead. It works the same for screenshots, screen recordings and GIFs.</p>
+    <p class="intro">On a Mac, a screenshot's thumbnail slides away after a few seconds and the file joins the pile on your Desktop. Stackling keeps it within reach instead.</p>
     <div class="steps">
       <div class="step"><h3>Take a screenshot</h3><p>Press <kbd>⇧⌘4</kbd> as usual. The screen freezes while you pick, so menus and hover effects stay put.</p></div>
       <div class="step"><h3>It waits in the stack</h3><p>New shots pile up in the corner, newest on top. After a moment the stack tucks itself into a small box.</p></div>
-      <div class="step"><h3>Use it when you're ready</h3><p>Copy it, drag it into Slack or an email, mark it up, or file it away. Then it leaves the stack.</p></div>
+      <div class="step"><h3>Use it when you're ready</h3><p>Copy it, drag it into Slack or an email, or mark it up. Then it leaves the stack.</p></div>
     </div>
 
     <div class="feature">
@@ -230,81 +218,31 @@ footer a{color:var(--muted)}
 
     <div class="feature flip">
       <div class="copy">
-        <h3>Find any shot by what's in it</h3>
-        <p>Click the Dock icon for the library: every screenshot, recording and GIF in one place, sorted by type and folder. Search reads the words <em>inside</em> your shots, so “cart.total” finds last week's error. It all happens on your Mac. Select a few to file them, add them to the stack, or ✨ tidy them with Claude.</p>
+        <h3>Every shot, newest first</h3>
+        <p>Click the Dock icon for the recent tray: every shot under the library folder, including ones already in folders. Copy one, open it, drag it out, or put it back on the stack.</p>
       </div>
-      <div class="shot dark"><img src="images/library.jpg" alt="The Stackling library: a sidebar with Last 7 Days, Screenshots, Recordings, GIFs and folders, a search field, and a grid of shots"></div>
+      <div class="shot dark"><img src="images/library.jpg" alt="The recent tray: shots newest first, with Copy, Put Back, and Open"></div>
     </div>
 
     <div class="feature">
       <div class="copy">
         <h3>Mark it up in seconds</h3>
-        <p>Double-click a screenshot, or press Edit, to box the important bit, point at it, number the steps and say why. One more click puts it on a pretty background, ready for Slack or a pull request. Your edits stay editable, and copying always includes them.</p>
+        <p>Double-click a screenshot, or press Edit, to box the important bit and say why. Your edits stay editable, and copying always includes them.</p>
       </div>
       <div class="shot dark">
         <div class="player" id="markup">
           <div class="frames">
             <img src="images/markup-0.jpg" alt="A screenshot of Swift code">
             <img src="images/markup-1.jpg" alt="The same code with a red box around one line">
-            <img src="images/markup-2.jpg" alt="An arrow and a numbered marker added">
             <img src="images/markup-3.jpg" alt="A note added: Empty cart crashes here">
-            <img src="images/markup-4.jpg" alt="The marked-up screenshot on a violet gradient background">
           </div>
           <div class="captions" role="group" aria-label="Markup steps">
-            <button type="button">Screenshot</button><button type="button">Box it</button><button type="button">Point</button><button type="button">Say why</button><button type="button">✨ Beautify</button>
+            <button type="button">Screenshot</button><button type="button">Box it</button><button type="button">Say why</button>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="feature flip">
-      <div class="copy">
-        <h3>Hide secrets before you share</h3>
-        <p>One click finds passwords, API keys, tokens, emails and card numbers in a screenshot and covers them with solid blocks. Handy when the thing you're showing someone has a <code>.env</code> file in the corner.</p>
-      </div>
-      <div class="shot dark">
-        <div class="secrets">
-          <div class="toggle" role="group" aria-label="Show the screenshot before or after hiding secrets">
-            <button type="button" id="secrets-before" aria-pressed="false">Before</button>
-            <button type="button" id="secrets-after" aria-pressed="true">After</button>
-          </div>
-          <figure>
-            <img src="images/secrets-before.png" alt="A terminal showing a .env file with a database password, Stripe key, GitHub token and email">
-            <img class="after" id="secrets-after-img" src="images/secrets-after.png" alt="The same screenshot with the password, keys, token and email covered by black blocks">
-          </figure>
-        </div>
-      </div>
-    </div>
-
-    <div class="feature">
-      <div class="copy">
-        <h3>Record your screen, share a GIF</h3>
-        <p>Press <kbd>⇧⌘7</kbd> and drag an area, click for the whole screen, or pick a window. A small bar keeps time. When you stop, the recording lands in the stack: trim it, or copy it as a looping GIF for Slack or GitHub. Turn on <strong>Show shortcuts I press in recordings</strong> in Settings and anyone watching sees the shortcuts you use in other apps, like <kbd>⇧⌘P</kbd> in your editor, as key caps. What you type never shows.</p>
-      </div>
-      <div class="shot dark">
-        <div class="rec">
-          <span class="label">While you record</span>
-          <img class="bar" src="images/recording-bar.png" alt="The recording bar: a red dot, the time, a Stop button and a bin">
-          <span class="label">Optional: what viewers see when you press shortcuts</span>
-          <img class="caps" src="images/keycaps.png" alt="Example key caps in a recording: ⇧⌘P, ⌘C and Return pressed in another app">
-        </div>
-      </div>
-    </div>
-
-    <div class="feature flip">
-      <div class="copy">
-        <h3>✨ Tidy with Claude</h3>
-        <p>If you use Claude Code, Stackling can ask it to look at your loose screenshots and recordings and suggest a clear name and a folder for each, reusing folders you already have.</p>
-        <div class="howto">
-          <div><strong>1. Click ✨ Tidy</strong>On the stack, or in the menu bar.</div>
-          <div><strong>2. Check the list</strong>Change any name or folder, or untick one.</div>
-          <div><strong>3. Apply</strong>Nothing moves until you do.</div>
-        </div>
-        <p style="margin-top:12px">For a single shot, choose <strong>✨ Name with Claude</strong> from its <strong>⋯</strong> menu. It uses your own Claude account and only reads your screenshots.</p>
-        <p style="margin-top:12px"><strong>⚡ Quick decisions with Jev.</strong> Add a TypeSafe or OpenRouter key in Settings and Stackling can file new captures into the right folder by itself (it learns from the shots you have already filed), double-check what 🛡 Hide Secrets finds, and spot junk when you tidy. It only ever sends the text in a shot, never the picture, and it's off until you turn it on.</p>
-      </div>
-      <div class="shot dark"><img src="images/groom.png" alt="A review list: three screenshots with suggested folders Bugs, Monitoring and Design, and descriptive new names"></div>
-    </div>
   </section>
 
   <section aria-labelledby="more-title">
@@ -312,10 +250,7 @@ footer a{color:var(--muted)}
     <h2 id="more-title">Small things that add up</h2>
     <div class="grid">
       <div class="tile"><h3>Freeze the screen</h3><p>The screen holds still while you pick an area, with a magnifier for exact pixels, so menus and hover states stay put.</p></div>
-      <div class="tile"><h3>Keys on every card</h3><p>Point at a card: <kbd>⌘C</kbd> copies, <kbd>Space</kbd> opens, <kbd>T</kbd> grabs the text, <kbd>Esc</kbd> dismisses.</p></div>
-      <div class="tile"><h3>Bring anything in</h3><p>Drop any picture or video on the Dock icon, use Open With, or paste what you copied. It gets every feature a screenshot does.</p></div>
-      <div class="tile"><h3>Copy the words</h3><p>Grab the text from any screenshot, straight to your clipboard.</p></div>
-      <div class="tile"><h3>Pin it on top</h3><p>Float a screenshot above every window while you copy from one app into another.</p></div>
+      <div class="tile"><h3>Copy or drag</h3><p>Point at a card and copy it, or drag it into Slack, Mail, or Finder.</p></div>
       <div class="tile"><h3>No more messy Desktop</h3><p>Shots go into their own folder and clean themselves up 3 days after use, or 14 days if untouched.</p></div>
     </div>
   </section>
@@ -344,7 +279,7 @@ footer a{color:var(--muted)}
     </div>
     <div class="privacy">
       <img src="images/icon.png" alt="" width="48" height="48">
-      <p><strong>Private by design.</strong> Stackling works entirely on your Mac, with no account and nothing sent anywhere. The only exceptions are the optional AI features: Tidy with Claude, which uses your own Claude Code when you ask, and Jev, which only runs with your own key and only sees text. The code is all <a href="https://github.com/LeonMiltiadou/stackling">on GitHub</a> if you'd like to check.</p>
+      <p><strong>Private by design.</strong> Stackling works entirely on your Mac, with no account and nothing sent anywhere. The code is all <a href="https://github.com/LeonMiltiadou/stackling">on GitHub</a> if you'd like to check.</p>
     </div>
   </section>
 
@@ -354,21 +289,7 @@ footer a{color:var(--muted)}
   </footer>
 </div>
 <script>
-  // Before / after toggle for the Hide Secrets example.
-  const before = document.getElementById("secrets-before");
-  const after = document.getElementById("secrets-after");
-  const afterImg = document.getElementById("secrets-after-img");
-  function show(hidden) {
-    afterImg.style.opacity = hidden ? "1" : "0";
-    after.setAttribute("aria-pressed", String(hidden));
-    before.setAttribute("aria-pressed", String(!hidden));
-  }
-  // Flips on its own until someone clicks, then stays where they put it.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let secretsTimer = still ? null : setInterval(() => show(after.getAttribute("aria-pressed") !== "true"), 2600);
-  before.addEventListener("click", () => { clearInterval(secretsTimer); show(false); });
-  after.addEventListener("click", () => { clearInterval(secretsTimer); show(true); });
-
   // Markup demo: steps through the edits, and any step can be picked.
   const player = document.getElementById("markup");
   const frames = [...player.querySelectorAll(".frames img")];

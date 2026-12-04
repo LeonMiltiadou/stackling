@@ -52,22 +52,14 @@ import Testing
         let shot = Shot(url: try folder.file("Screenshot.png"), created: Date())
         let before = Outside.blocked.count
         Actions.edit(shot)
-        Actions.openInPreview(shot)
-        Actions.reveal(shot)
-        Actions.openInQuickTime(shot)
-        Actions.moveTo(shot)
-        Actions.fileIntoNewFolder(shot)
+        LibraryWindowController.show()
         let bugs = folder.url.appendingPathComponent("Bugs", isDirectory: true)
         try FileManager.default.createDirectory(at: bugs, withIntermediateDirectories: true)
         #expect(!Library.trashFolder(bugs))
-        #expect(Library.renameFolder(bugs) == nil)
-        Importer.chooseFiles()
         Uninstaller.confirmAndRun()
-        #expect(Array(Outside.blocked.dropFirst(before)) == ["editor", "Preview", "finder", "QuickTime Player", "save-panel",
-                                                             "name-prompt", "trash-folder-prompt", "name-prompt", "open-panel",
-                                                             "uninstall-prompt"])
+        #expect(Array(Outside.blocked.dropFirst(before)) == ["editor", "library-window", "trash-folder-prompt", "uninstall-prompt"])
         #expect(FileManager.default.fileExists(atPath: bugs.path))
-        #expect(FileManager.default.fileExists(atPath: shot.url.path), "New Folder… filed nothing")
+        #expect(FileManager.default.fileExists(atPath: shot.url.path))
         #expect(NSApplication.shared.windows.allSatisfy { !$0.isVisible })
     }
 

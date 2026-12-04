@@ -126,10 +126,6 @@ private struct MorePill: View {
             }
             .buttonStyle(PillButtonStyle())
             .help("Dismiss everything (files stay on disk)")
-
-            if ClaudeCode.isInstalled {
-                TidyButton(compact: false)
-            }
         }
         .font(.system(size: 12, weight: .semibold))
     }
@@ -231,9 +227,6 @@ private struct ExpandedStack: View {
                         .overlay(MoveGrip(store: store))
                 }
                 .frame(maxHeight: .infinity)
-                if ClaudeCode.isInstalled {
-                    TidyButton(compact: true)
-                }
                 Button("Clear all") { store.clearAll() }
                     .buttonStyle(PillButtonStyle(compact: true))
                     .help("Dismiss everything (files stay on disk)")
@@ -286,20 +279,6 @@ private struct AllShotsMenu: View {
     var body: some View {
         Menu {
             Button("Copy All") { Actions.copyAll(store.shots) }
-            Menu("File All Into") {
-                ForEach(Library.folders(), id: \.self) { folder in
-                    Button(folder.lastPathComponent) { Actions.fileAll(store.shots, into: folder) }
-                }
-                if !Library.folders().isEmpty { Divider() }
-                Button("New Folder…") {
-                    if let folder = Library.askForNewFolder() { Actions.fileAll(store.shots, into: folder) }
-                }
-            }
-            Button("Keep All") {
-                ActivityLog.record(.keepAll, ["count": store.shots.count])
-                store.shots.forEach { $0.setKept(true) }
-                LibraryIndex.shared.scheduleRescan()
-            }
             Divider()
             Button("Clear All") { store.clearAll() }
         } label: {
@@ -308,26 +287,5 @@ private struct AllShotsMenu: View {
         .menuStyle(.borderlessButton)
         .fixedSize()
         .help("Act on every shot on the stack")
-    }
-}
-
-/// ✨ Tidy: asks Claude Code to name your loose screenshots and file them into folders. Shown only when
-/// Claude Code is installed, so it's there to find without digging through menus.
-private struct TidyButton: View {
-    let compact: Bool
-
-    var body: some View {
-        Button {
-            // The shots on the stack, not every loose shot in the library: that's what you're looking at.
-            GroomWindowController.show(files: ShotStore.shared.shots.map(\.url))
-        } label: {
-            Label("Tidy", systemImage: "sparkles")
-                .labelStyle(.titleAndIcon)
-                .padding(.horizontal, compact ? 0 : 12)
-                .frame(height: compact ? nil : Layout.pillH)
-                .contentShape(Capsule())
-        }
-        .buttonStyle(PillButtonStyle(compact: compact))
-        .help("Tidy with Claude: suggests a clear name and a folder for each shot on the stack. You review everything before anything moves.")
     }
 }

@@ -277,7 +277,7 @@ final class CanvasView: NSView, NSMenuItemValidation {
             super.keyDown(with: event)
             return
         }
-        if let tool = Tool.allCases.first(where: { $0.key == key }) {
+        if let tool = Tool.offered.first(where: { $0.key == key }) {
             model.tool = tool
             return
         }

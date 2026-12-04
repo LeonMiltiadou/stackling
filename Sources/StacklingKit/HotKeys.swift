@@ -12,25 +12,23 @@ final class HotKeys {
 
     /// Stackling's capture shortcuts, all ⇧⌘ plus a digit. Listed in the order Settings shows them.
     enum Key: CaseIterable {
-        case four, eight, nine, seven
+        case four, eight, nine
 
         var keyCode: UInt32 {
             switch self {
             case .four: UInt32(kVK_ANSI_4)
-            case .seven: UInt32(kVK_ANSI_7)
             case .eight: UInt32(kVK_ANSI_8)
             case .nine: UInt32(kVK_ANSI_9)
             }
         }
 
-        /// The hot key id. The key code doubles as the id, which keeps these clear of the card keys' ids.
+        /// The hot key id. The key code doubles as the id.
         var id: UInt32 { keyCode }
 
         /// How the shortcut is written in menus and Settings, e.g. "⇧⌘4".
         var label: String {
             switch self {
             case .four: "⇧⌘4"
-            case .seven: "⇧⌘7"
             case .eight: "⇧⌘8"
             case .nine: "⇧⌘9"
             }
@@ -40,7 +38,6 @@ final class HotKeys {
         var summary: String {
             switch self {
             case .four: "Area, on a frozen screen"
-            case .seven: "Record the screen (again to stop)"
             case .eight: "Window"
             case .nine: "Full screen"
             }

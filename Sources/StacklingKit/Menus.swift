@@ -40,12 +40,6 @@ enum MainMenu {
         menu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         menu.addItem(withTitle: "Delete", action: #selector(NSText.delete(_:)), keyEquivalent: "")
         menu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-        menu.addItem(.separator())
-        let find = ClosureMenuItem(title: "Find") {
-            LibraryWindowController.show()
-        }
-        find.keyEquivalent = "f"
-        menu.addItem(find)
         return menu
     }
 
@@ -107,18 +101,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         addStackItems(to: menu)
         menu.addItem(recentlyDismissedItem())
-        if PinWindow.count > 0 {
-            menu.addItem(ClosureMenuItem(title: "Close All Pins (\(PinWindow.count))") { PinWindow.closeAll() })
-        }
         menu.addItem(.separator())
         let library = ClosureMenuItem(title: "Open Library") { LibraryWindowController.show() }
         library.image = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: nil)
-        library.toolTip = "Every shot in one place, searchable by the words inside them."
+        library.toolTip = "Every shot, newest first, including ones already in folders."
         menu.addItem(library)
-        let tidy = ClosureMenuItem(title: "Tidy with Claude…") { GroomWindowController.show() }
-        tidy.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil)
-        tidy.toolTip = "Claude suggests a name and a folder for each loose screenshot. You review everything first."
-        menu.addItem(tidy)
         menu.addItem(MainMenu.settingsItem())
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "How It Works…") { WelcomeAlert.show() })
@@ -131,10 +118,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         addCaptureItems(to: menu)
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Open Library") { LibraryWindowController.show() })
-        menu.addItem(ClosureMenuItem(title: "Add to Stack…") { Importer.chooseFiles() })
-        if Importer.clipboardHasSomething {
-            menu.addItem(ClosureMenuItem(title: "Paste to Stack") { Importer.pasteFromClipboard() })
-        }
         if !store.shots.isEmpty {
             menu.addItem(ClosureMenuItem(title: "Clear Stack (\(store.shots.count))") { [weak self] in self?.store.clearAll() })
         }
@@ -142,19 +125,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     }
 
     private func addCaptureItems(to menu: NSMenu) {
-        let recording = Recorder.shared.isRecording
-        if recording {
-            menu.addItem(ClosureMenuItem(title: "Stop Recording", hint: HotKeys.Key.seven.label) { Recorder.shared.stop() })
-            menu.addItem(ClosureMenuItem(title: "Throw Away Recording") { Recorder.shared.stop(discard: true) })
-            menu.addItem(.separator())
-        }
         let areaHint = AppSettings.takeOverArea ? HotKeys.Key.four.label : nil
         menu.addItem(ClosureMenuItem(title: "Capture Area", hint: areaHint) { CaptureController.shared.start(.area) })
         menu.addItem(ClosureMenuItem(title: "Capture Window", hint: HotKeys.Key.eight.label) { CaptureController.shared.start(.window) })
         menu.addItem(ClosureMenuItem(title: "Capture Full Screen", hint: HotKeys.Key.nine.label) { CaptureController.shared.captureFullScreen() })
-        if !recording {
-            menu.addItem(ClosureMenuItem(title: "Record Screen…", hint: HotKeys.Key.seven.label) { CaptureController.shared.start(.area, for: .recording) })
-        }
         menu.addItem(ClosureMenuItem(title: "macOS Screenshot Toolbar…", hint: "⇧⌘5") { SystemScreenshotToolbar.open() })
     }
 
@@ -166,14 +140,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             back.image = NSImage(systemSymbolName: "arrow.uturn.backward", accessibilityDescription: nil)
             menu.addItem(back)
         }
-        let add = ClosureMenuItem(title: "Add to Stack…") { Importer.chooseFiles() }
-        add.image = NSImage(systemSymbolName: "plus.rectangle.on.rectangle", accessibilityDescription: nil)
-        add.toolTip = "Bring in any picture or video to mark up, hide secrets in, turn into a GIF or file away. You can also drop files on Stackling's Dock icon."
-        menu.addItem(add)
-        let paste = ClosureMenuItem(title: "Paste to Stack") { Importer.pasteFromClipboard() }
-        paste.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: nil)
-        paste.isEnabled = Importer.clipboardHasSomething
-        menu.addItem(paste)
         if count > 1 {
             menu.addItem(ClosureMenuItem(title: store.showsWholeStack ? "Collapse Stack" : "Expand Stack") { [weak self] in self?.store.toggleExpanded() })
         }
@@ -254,15 +220,14 @@ enum WelcomeAlert {
         alert.informativeText = """
         \(HotKeys.Key.four.label)  Area, on a frozen screen with a loupe
         \(HotKeys.Key.eight.label)  Window     \(HotKeys.Key.nine.label)  Full screen
-        \(HotKeys.Key.seven.label)  Record the screen (press again to stop)
 
-        Every shot waits on the stack in the bottom-left corner: point at a card to copy, drag, edit or pin it. \
-        Click the Dock icon for the library, where you can search the words inside every shot.
+        Every shot waits on the stack in the bottom-left corner: point at a card to copy, drag or edit it. \
+        Click the Dock icon for the library, a recent tray of every shot, newest first.
 
         What changed on this Mac
         • Screenshots save to Pictures › Stackling instead of the Desktop.
         • \(HotKeys.Key.four.label) is Stackling's while it runs. Quit, and it's the Mac's again.
-        • Loose shots you're done with clear themselves out after a few days. Press K on a card to keep one.
+        • Loose shots in the inbox clear themselves out 3 days after you use them, or 14 days if you never do.
         """ + (needsPermission ? "\n\nOne thing left: Stackling needs Screen Recording permission to freeze the screen. Until then, \(HotKeys.Key.four.label) works the Mac's usual way and still lands on the stack." : "")
         alert.icon = NSApp.applicationIconImage
         if needsPermission {

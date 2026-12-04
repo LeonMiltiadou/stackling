@@ -2,14 +2,12 @@ import AppKit
 
 /// Stackling's own capture: freezes every screen first, so menus and hover states
 /// stay put while you pick an area or a window. Includes a pixel loupe and live coordinates.
-/// This part runs the overlays and sends what you picked to the saver or the recorder.
+/// This part runs the overlays and sends what you picked to the saver.
 @MainActor
 final class CaptureController {
     static let shared = CaptureController()
 
     enum Mode: String { case area, window }
-    /// What happens once you've picked: save a screenshot, or start recording it.
-    enum Purpose: String { case screenshot, recording }
 
     /// Windows to leave out of the frozen image (the stack itself).
     var excludedWindowNumbers: () -> [Int] = { [] }
@@ -17,20 +15,17 @@ final class CaptureController {
     private var overlays: [CaptureOverlayWindow] = []
     private var previousApp: NSRunningApplication?
     private var isCapturing = false
-    private(set) var purpose: Purpose = .screenshot
-
     // MARK: Entry points
 
-    func start(_ mode: Mode, for purpose: Purpose = .screenshot) {
+    func start(_ mode: Mode) {
         guard !isCapturing else {
             Log.capture.debug("start.ignored reason=already-capturing")
             return
         }
         guard Outside.allows("capture"), ScreenCapturePermission.ensure() else { return }
         isCapturing = true
-        self.purpose = purpose
-        Log.capture.info("start mode=\(mode.rawValue, privacy: .public) purpose=\(purpose.rawValue, privacy: .public)")
-        ActivityLog.record(.captureStart, ["mode": mode.rawValue, "purpose": purpose.rawValue])
+        Log.capture.info("start mode=\(mode.rawValue, privacy: .public)")
+        ActivityLog.record(.captureStart, ["mode": mode.rawValue])
         startedAt = Date()
         rememberFrontApp()
         Task {
@@ -111,13 +106,12 @@ final class CaptureController {
 
     private func noteChosen(_ mode: String) {
         let ms = startedAt.map { Int(Date().timeIntervalSince($0) * 1000) } ?? 0
-        ActivityLog.record(.captureDone, ["mode": mode, "purpose": purpose.rawValue, "ms": ms])
+        ActivityLog.record(.captureDone, ["mode": mode, "ms": ms])
     }
 
     func cancel() {
         Log.capture.info("cancel")
-        ActivityLog.record(.captureCancel, ["purpose": purpose.rawValue,
-                                            "ms": startedAt.map { Int(Date().timeIntervalSince($0) * 1000) } ?? 0])
+        ActivityLog.record(.captureCancel, ["ms": startedAt.map { Int(Date().timeIntervalSince($0) * 1000) } ?? 0])
         finish()
     }
 
@@ -125,13 +119,6 @@ final class CaptureController {
         finish()
         Log.capture.info("area.chosen size=\(Int(pixelRect.width))x\(Int(pixelRect.height)) screen=\(frozen.screen.displayID ?? 0)")
         noteChosen("area")
-        if purpose == .recording {
-            let scale = frozen.screen.backingScaleFactor
-            let points = CGRect(x: pixelRect.minX / scale, y: pixelRect.minY / scale,
-                                width: pixelRect.width / scale, height: pixelRect.height / scale).integral
-            Recorder.shared.start(.area(frozen.screen, points))
-            return
-        }
         guard let crop = frozen.image.cropping(to: pixelRect.integral) else {
             Log.capture.error("area.crop-failed")
             return
@@ -143,10 +130,6 @@ final class CaptureController {
         finish()
         Log.capture.info("window.chosen app=\(window.app, privacy: .public) size=\(Int(pixelRect.width))x\(Int(pixelRect.height)) shadow=\(withShadow)")
         noteChosen("window")
-        if purpose == .recording {
-            Recorder.shared.start(.window(window.id))
-            return
-        }
         let scale = frozen.screen.backingScaleFactor
         Task {
             var image: CGImage

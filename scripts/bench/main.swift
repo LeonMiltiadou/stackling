@@ -60,13 +60,9 @@ MainActor.assumeIsolated {
                 LibraryIndex.kind(of: url).map { LibraryIndex.Item(url: url, kind: $0, created: Date(), folder: LibraryIndex.folderPath(of: url, in: library)) }
             }
         }
-        for (n, item) in items.enumerated() { SearchIndex.shared.remember("TypeError: cart.total is undefined, request \(n)", for: item.url) }
-        time("search, first query (builds cache)") { _ = SearchIndex.shared.filter(items, query: "cart undefined") }
-        time("search, one query", 20) { _ = SearchIndex.shared.filter(items, query: "cart undefined") }
-        time("search, typing 8 letters", 5) { for k in 1...8 { _ = SearchIndex.shared.filter(items, query: String("checkout".prefix(k))) } }
+        print("scanned \(items.count)")
 
         print("== one shot")
-        await timeAsync("read text (Vision)", 5) { _ = await SearchIndex.readText(at: sample) }
         try? await timeAsync("thumbnail (Quick Look)", 10) {
             let request = QLThumbnailGenerator.Request(fileAt: sample, size: CGSize(width: 260, height: 170), scale: 2, representationTypes: .thumbnail)
             _ = try await QLThumbnailGenerator.shared.generateBestRepresentation(for: request)

@@ -52,7 +52,6 @@ final class ShotStore: ObservableObject {
         let source = CaptureSource.frontmost()
         Usage.noteSource(source, for: url)
         ActivityLog.record(.shotNew, Actions.activityDetails(for: shot).merging(["app": source?.app ?? ""]) { a, _ in a })
-        AutoFiler.consider(shot, source: source)
     }
 
     @discardableResult

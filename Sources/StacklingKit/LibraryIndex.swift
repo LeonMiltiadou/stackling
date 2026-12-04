@@ -69,7 +69,6 @@ final class LibraryIndex: ObservableObject {
             items = found
             isScanning = false
             Log.library.debug("index.scanned items=\(found.count)")
-            SearchIndex.shared.update(for: found)
         }
     }
 

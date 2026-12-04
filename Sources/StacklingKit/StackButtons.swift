@@ -54,7 +54,7 @@ struct RoundIcon: View {
     }
 }
 
-/// A labelled button along the bottom of a card: Copy, Edit, GIF, Text.
+/// A labelled button: Copy and Edit on a card, and the tray actions.
 struct ActionPill: View {
     let symbol: String
     let title: String

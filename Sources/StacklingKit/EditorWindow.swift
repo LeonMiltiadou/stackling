@@ -20,7 +20,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
 
     /// What happens to the shot once the editor has saved and closed.
     private enum AfterClose: String {
-        case copy, pin, flatten
+        case copy, flatten
     }
 
     static func open(_ shot: Shot) {
@@ -32,8 +32,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
             return
         }
         guard let model = EditorModel(shot: shot) else {
-            Log.editor.error("open.failed file=\(shot.url.lastPathComponent, privacy: .public) fallback=preview")
-            Actions.openInPreview(shot)
+            Log.editor.error("open.failed file=\(shot.url.lastPathComponent, privacy: .public)")
             return
         }
         Log.editor.info("open file=\(shot.url.lastPathComponent, privacy: .public) items=\(model.markup.items.count)")
@@ -75,7 +74,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         window.contentView = NSHostingView(rootView: EditorView(
             model: model, canvas: canvas,
             copy: { [weak self] in self?.saveCloseThen(.copy) },
-            pin: { [weak self] in self?.saveCloseThen(.pin) },
             flatten: { [weak self] in self?.saveCloseThen(.flatten) },
             done: { [weak self] in self?.window?.performClose(nil) }
         ))
@@ -121,7 +119,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         Log.editor.info("\(next.rawValue, privacy: .public) file=\(shot.url.lastPathComponent, privacy: .public)")
         switch next {
         case .copy: ActivityLog.via("editor") { Actions.copy(shot) }
-        case .pin: ActivityLog.via("editor") { Actions.pin(shot) }
         case .flatten: ActivityLog.via("editor") { Actions.flatten(shot) }
         }
     }

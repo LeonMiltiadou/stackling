@@ -132,7 +132,6 @@ final class DragSurfaceView: NSView, NSDraggingSource {
     private func startDrag(with event: NSEvent) {
         guard let shot, let url = shot.exportURL() else { return }
         Log.actions.info("drag file=\(shot.url.lastPathComponent, privacy: .public)")
-        shot.dragStarted()
         let item = NSDraggingItem(pasteboardWriter: url as NSURL)
         let image = shot.thumbnail ?? NSWorkspace.shared.icon(forFile: shot.url.path)
         let maxSide = Self.dragPreviewMaxSide
@@ -158,7 +157,6 @@ final class DragSurfaceView: NSView, NSDraggingSource {
 
     /// Releasing over the stack is not a hand-off. Accepting the card's own file used to take the card away.
     func finishDrag(operation: NSDragOperation, endedInsidePanel: Bool) {
-        shot?.dragEnded()
         Log.actions.info("drag.ended operation=\(operation.rawValue) inside=\(endedInsidePanel)")
         guard !endedInsidePanel, !operation.isEmpty else { return }
         onDropped(operation)

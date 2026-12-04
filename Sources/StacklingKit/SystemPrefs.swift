@@ -173,7 +173,7 @@ enum Shell {
 
     /// What a tool prints, once it has finished. Waits without turning the run loop, unlike `waitUntilExit`:
     /// on the main thread, turning it lets other work run halfway through, such as a SwiftUI update that
-    /// reads `ClaudeCode.isInstalled` while this is still working it out, and that traps.
+    /// reads a value this call is still working out, and that traps.
     static func output(_ path: String, _ arguments: [String]) -> String? {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: path)

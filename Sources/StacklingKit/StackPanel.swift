@@ -223,7 +223,7 @@ final class StackPanelController {
     /// One of Stackling's own editor or preview windows is what you're looking at.
     private static var editorInFront: Bool {
         guard NSApp.isActive, let key = NSApp.keyWindow, key.isVisible else { return false }
-        return key.windowController is EditorWindowController || key.windowController is PreviewWindowController
+        return key.windowController is EditorWindowController
     }
 
     // MARK: Layout
