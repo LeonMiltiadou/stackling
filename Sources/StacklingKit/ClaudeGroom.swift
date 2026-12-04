@@ -66,6 +66,8 @@ struct GroomEntry: Identifiable {
     var folder: String
     let reason: String
     var include = true
+    /// The file's size as shown on the review row, so a huge file isn't filed unseen.
+    var size: String?
     /// Jev's guess that this shot is throwaway, when junk-spotting is on.
     var junkChance: Double?
     /// Move it to the Trash instead of filing it. Only ever ticked by you.
@@ -82,7 +84,15 @@ enum GroomPlan {
         let byName = Dictionary(suggestions.map { ($0.file, $0) }, uniquingKeysWith: { first, _ in first })
         return files.compactMap { file in
             guard let s = byName[ClaudeCode.relativePath(of: file, in: folder)] ?? byName[file.lastPathComponent] else { return nil }
-            return GroomEntry(file: file, name: cleanName(s.name), folder: cleanFolder(s.folder), reason: s.reason)
+            let bytes = file.fileByteCount ?? 0
+            return GroomEntry(
+                file: file,
+                name: cleanName(s.name),
+                folder: cleanFolder(s.folder),
+                reason: s.reason,
+                include: !LargeFileNotice.startsUnticked(bytes: bytes),
+                size: file.formattedFileSize
+            )
         }
     }
 
@@ -311,11 +321,20 @@ private struct GroomRow: View {
             .clipShape(RoundedRectangle(cornerRadius: 6))
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.file.lastPathComponent)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                HStack(spacing: 8) {
+                    Text(entry.file.lastPathComponent)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer(minLength: 8)
+                    if let size = entry.size {
+                        Text(size)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .layoutPriority(1)
+                    }
+                }
                 HStack(spacing: 6) {
                     Image(systemName: "folder").foregroundStyle(.secondary)
                     TextField("Folder", text: $entry.folder).frame(width: 150)

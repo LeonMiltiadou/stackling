@@ -82,6 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .libraryIndex:
             // Start the library a little after launch, so the words in your shots are ready to search when you look.
             DispatchQueue.main.asyncAfter(deadline: .now() + 20) { LibraryIndex.shared.start() }
+            LargeFileNotice.schedule(in: Library.root)
         case .warmUpGrabber: Task { await ScreenGrabber.warmUp() }
         case .observeSettings: observeSettings()
         case .excludeStackFromCaptures:
