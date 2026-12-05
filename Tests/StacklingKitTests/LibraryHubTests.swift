@@ -5,24 +5,21 @@ import Testing
 
 @MainActor
 @Suite struct LibraryHubTests {
-    private let now = Date()
-    private func item(_ name: String, _ kind: LibraryIndex.Item.Kind = .still, folder: String? = nil, daysAgo: Double = 0) -> LibraryIndex.Item {
-        LibraryIndex.Item(url: URL(fileURLWithPath: "/L/\(folder.map { $0 + "/" } ?? "")\(name)"), kind: kind,
-                          created: now.addingTimeInterval(-daysAgo * 86_400), folder: folder)
-    }
-
-    @Test func sectionsSortShotsSensibly() {
-        let fresh = item("a.png"), old = item("b.png", daysAgo: 10), video = item("c.mov", .video)
-        let archived = item("d.png", folder: "Archive/2026-09"), filed = item("e.png", folder: "Bugs/Checkout")
-        #expect(LibrarySection.recent.contains(fresh, now: now))
-        #expect(!LibrarySection.recent.contains(old, now: now))
-        #expect(LibrarySection.recordings.contains(video))
-        #expect(!LibrarySection.screenshots.contains(video))
-        #expect(!LibrarySection.screenshots.contains(archived), "the archive stays out of the everyday sections")
-        #expect(LibrarySection.archive.contains(archived))
-        #expect(LibrarySection.all.contains(archived))
-        #expect(LibrarySection.folder("Bugs").contains(filed), "a folder includes its subfolders")
-        #expect(!LibrarySection.folder("Bug").contains(filed))
+    /// Approved cut: the tray lists every shot under the root, newest first, including shots already in folders.
+    @Test func recentTrayScansFolderShotsNewestFirst() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let bugs = root.appendingPathComponent("Bugs", isDirectory: true)
+        try FileManager.default.createDirectory(at: bugs, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let older = root.appendingPathComponent("Screenshot older.png")
+        let newer = bugs.appendingPathComponent("Screenshot filed.png")
+        try Data([0x89, 0x50, 0x4e, 0x47]).write(to: older)
+        try Data([0x89, 0x50, 0x4e, 0x47]).write(to: newer)
+        try FileManager.default.setAttributes([.creationDate: Date().addingTimeInterval(-86_400)], ofItemAtPath: older.path)
+        try FileManager.default.setAttributes([.creationDate: Date()], ofItemAtPath: newer.path)
+        let found = LibraryIndex.scan(roots: [root], libraryRoot: root, saveFolder: root, usedDays: 3, untouchedDays: 14)
+        #expect(found.map(\.url.lastPathComponent) == ["Screenshot filed.png", "Screenshot older.png"])
+        #expect(found.contains { $0.folder == "Bugs" })
     }
 
     @Test func kindsComeFromTheFileType() {
@@ -32,35 +29,24 @@ import Testing
         #expect(LibraryIndex.kind(of: URL(fileURLWithPath: "/x.txt")) == nil)
     }
 
+    /// Approved cut: a new shot stays loose in the inbox even when a topic folder already exists.
+    @Test func aNewShotStaysInTheInbox() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let bugs = root.appendingPathComponent("Bugs", isDirectory: true)
+        try FileManager.default.createDirectory(at: bugs, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let shot = root.appendingPathComponent("Screenshot.png")
+        try Data([0x89, 0x50, 0x4e, 0x47]).write(to: shot)
+        let store = ShotStore()
+        store.addCapture(shot, copyOnCapture: false)
+        #expect(FileManager.default.fileExists(atPath: shot.path))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: bugs.path).isEmpty)
+        #expect(store.shots.first?.url == shot)
+    }
+
     @Test func folderPathsAreRelativeToTheLibrary() {
         let root = URL(fileURLWithPath: "/L")
         #expect(LibraryIndex.folderPath(of: URL(fileURLWithPath: "/L/a.png"), in: root) == nil)
-        #expect(LibraryIndex.folderPath(of: URL(fileURLWithPath: "/L/Archive/2026-09/a.png"), in: root) == "Archive/2026-09")
-    }
-
-    @Test func searchNeedsEveryWordSomewhere() {
-        let shot = item("checkout-summary-crash.png", folder: "Bugs")
-        SearchIndex.shared.remember("TypeError: cart.total is undefined", for: shot.url)
-        #expect(SearchIndex.shared.matches(shot, query: "cart.total"))
-        #expect(SearchIndex.shared.matches(shot, query: "TYPEERROR bugs"), "case doesn't matter, and folders count")
-        #expect(SearchIndex.shared.matches(shot, query: "checkout crash"))
-        #expect(!SearchIndex.shared.matches(shot, query: "cart dashboard"))
-        #expect(SearchIndex.shared.matches(shot, query: "   "))
-    }
-
-    @Test func readsWordsFromARealImage() async throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: dir) }
-        let url = dir.appendingPathComponent("shot.png")
-        let image = NSImage(size: NSSize(width: 700, height: 120), flipped: false) { rect in
-            NSColor.white.setFill(); rect.fill()
-            ("Payment failed: card declined" as NSString).draw(at: NSPoint(x: 20, y: 44), withAttributes: [.font: NSFont.systemFont(ofSize: 34)])
-            return true
-        }
-        try NSBitmapImageRep(data: image.tiffRepresentation!)!.representation(using: .png, properties: [:])!.write(to: url)
-        let text = await SearchIndex.readText(at: url).lowercased()
-        #expect(text.contains("payment failed"))
-        #expect(text.contains("declined"))
+        #expect(LibraryIndex.folderPath(of: URL(fileURLWithPath: "/L/Bugs/a.png"), in: root) == "Bugs")
     }
 }

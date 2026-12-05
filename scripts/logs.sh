@@ -6,7 +6,7 @@
 #   scripts/logs.sh live stack      stream live, one category
 #   TESTS=1 scripts/logs.sh 5m      include log lines from `swift test` runs
 #
-# Categories: app, stack, capture, recording, library, actions, keys, editor
+# Categories: app, stack, capture, library, actions, keys, editor
 set -e
 
 span=${1:-live}

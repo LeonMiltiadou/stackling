@@ -1,7 +1,7 @@
 import AppKit
 
-/// A file over 1 GB is easy to file away and then never see again. Tidy leaves it unticked, and launch
-/// shows every one, including those already sitting in a folder.
+/// A file over 1 GB is easy to file away and then never see again. Launch shows every one,
+/// including those already sitting in a folder.
 enum LargeFileNotice {
     /// 1 GB in the same 1,000-based units the size labels use.
     static let byteLimit: Int64 = 1_000_000_000
@@ -10,8 +10,6 @@ enum LargeFileNotice {
         let url: URL
         let bytes: Int64
     }
-
-    static func startsUnticked(bytes: Int64) -> Bool { bytes > byteLimit }
 
     /// Regular files over `limit` anywhere under `root`, folders included. Hidden files and package contents stay out.
     nonisolated static func find(in root: URL, over limit: Int64 = byteLimit) -> [Found] {

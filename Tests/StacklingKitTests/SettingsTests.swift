@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import StacklingKit
@@ -16,25 +17,38 @@ import Testing
         #expect(AppSettings.shrinkChoices == [1, 2, 5, 10, 0])
         #expect(defaults.integer(forKey: DefaultsKey.tidyAfterDays) == 14, "untouched shots go after two weeks")
         #expect(defaults.integer(forKey: DefaultsKey.cleanupUsedDays) == 3, "used shots go three days after their last use")
-        #expect(defaults.string(forKey: DefaultsKey.tidyAction) == Library.TidyAction.trash.rawValue)
         #expect(defaults.bool(forKey: DefaultsKey.takeOverArea))
         #expect(!defaults.bool(forKey: DefaultsKey.copyOnCapture))
         #expect(!defaults.bool(forKey: DefaultsKey.keepNativeThumbnail))
     }
 
     @Test func captureShortcutsReadLikeTheMenu() {
-        #expect(HotKeys.Key.allCases.map(\.label) == ["⇧⌘4", "⇧⌘8", "⇧⌘9", "⇧⌘7"])
+        #expect(HotKeys.Key.allCases.map(\.label) == ["⇧⌘4", "⇧⌘8", "⇧⌘9"])
+        #expect(!HotKeys.Key.allCases.map(\.label).contains("⇧⌘7"))
     }
 
-    @MainActor @Test func cardKeysThatDoTheSameThingShareARow() {
-        let rows = CardKeys.reference
-        #expect(rows.map(\.keys) == ["⌘C", "Space  or  E", "T", "P", "G", "K", "Esc", "⌘⌫"])
-        #expect(rows[1].summary == "Edit, or preview a recording")
-    }
-
-    @MainActor @Test func cardKeyIdsAreUniqueAndClearOfTheCaptureKeys() {
-        let ids = CardKeys.bindings.map(\.id)
-        #expect(Set(ids).count == ids.count)
-        #expect(Set(ids).isDisjoint(with: HotKeys.Key.allCases.map(\.id)))
+    /// Approved cut: menus keep area, window, full screen, Library, Settings, and clear, and lose record, Tidy, add, paste, and pins.
+    /// Shortcuts live on the attributed title, so the title string alone would miss a leftover ⇧⌘7.
+    @MainActor @Test func theMenuKeepsCaptureAndDropsTheRemovedItems() throws {
+        let folder = try TempFolder()
+        let store = ShotStore()
+        store.add(try folder.file("Screenshot.png"))
+        let status = StatusMenu(store: store)
+        let menu = NSMenu()
+        status.menuNeedsUpdate(menu)
+        let titles = menu.items.map { $0.attributedTitle?.string ?? $0.title }
+        let dock = status.dockMenu().items.map { $0.attributedTitle?.string ?? $0.title }
+        #expect(titles.contains { $0.hasPrefix("Capture Area") })
+        #expect(titles.contains { $0.hasPrefix("Capture Window") })
+        #expect(titles.contains { $0.hasPrefix("Capture Full Screen") })
+        #expect(titles.contains("Open Library"))
+        #expect(titles.contains("Settings…"))
+        #expect(titles.contains { $0.hasPrefix("Clear Stack") })
+        #expect(dock.contains { $0.hasPrefix("Clear Stack") })
+        let removed = (titles + dock).filter { title in
+            ["Record", "Tidy", "Add to Stack", "Paste to Stack", "Pin"].contains { title.contains($0) }
+        }
+        #expect(removed.isEmpty)
+        #expect(!(titles + dock).contains { $0.contains("⇧⌘7") })
     }
 }

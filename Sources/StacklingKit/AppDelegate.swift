@@ -4,12 +4,12 @@ import Combine
 /// What happens at launch, in order. Stackling Dev runs only the hidden stack: everything else touches
 /// the Mac you're using (menu bar, Dock, screenshot settings, files, global keys) or the real app's things.
 enum LaunchStep: CaseIterable {
-    case findClaude, mainMenu, stackPanel, statusItem, dockBadge, recordingIcon, nativeThumbnail, adoptDesktopShots
+    case mainMenu, stackPanel, statusItem, dockBadge, nativeThumbnail, adoptDesktopShots
     case restoreStack, watchScreenshots, tidying, libraryIndex, warmUpGrabber, observeSettings, excludeStackFromCaptures
     case shortcuts, welcome
 
     static let touchesTheMac: Set<LaunchStep> = [
-        .findClaude, .statusItem, .dockBadge, .recordingIcon, .nativeThumbnail, .adoptDesktopShots, .watchScreenshots,
+        .statusItem, .dockBadge, .nativeThumbnail, .adoptDesktopShots, .watchScreenshots,
         .tidying, .libraryIndex, .warmUpGrabber, .observeSettings, .shortcuts, .welcome,
     ]
 
@@ -42,7 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.dev = dev ?? AppIdentity.current.isDev
     }
 
-    /// Tidy once shortly after launch, then every hour.
+    /// Clear loose inbox shots once shortly after launch, then every hour.
     private static let firstTidyDelay: TimeInterval = 10
     private static let tidyInterval: TimeInterval = 3600
     /// How long the stack has to sit still before it's written to disk.
@@ -62,16 +62,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func run(_ step: LaunchStep) {
         switch step {
-        case .findClaude:
-            // Looking for Claude Code can take a moment; do it now, off the main thread, so the stack never waits on it.
-            Task.detached(priority: .utility) { _ = ClaudeCode.isInstalled }
         case .mainMenu: MainMenu.install()
         case .stackPanel:
             panel = dev ? StackPanelController(store: store, senses: DevCopy.driver.senses(), hidden: true)
                 : StackPanelController(store: store)
         case .statusItem: setUpStatusItem()
         case .dockBadge: observeDockBadge()
-        case .recordingIcon: observeRecordingIcon()
         case .nativeThumbnail: turnOffNativeThumbnailUnlessKept()
         case .adoptDesktopShots: Library.adoptIfOnDesktop()
         case .restoreStack: restoreAndPersistStack()
@@ -80,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             watcher?.start()
         case .tidying: scheduleTidying()
         case .libraryIndex:
-            // Start the library a little after launch, so the words in your shots are ready to search when you look.
+            // Start the library index a little after launch, so the first moments stay free.
             DispatchQueue.main.asyncAfter(deadline: .now() + 20) { LibraryIndex.shared.start() }
             LargeFileNotice.schedule(in: Library.root)
         case .warmUpGrabber: Task { await ScreenGrabber.warmUp() }
@@ -96,11 +92,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
-    /// Files dropped on the Dock icon, or opened with Open With → Stackling, join the stack.
-    func application(_ application: NSApplication, open urls: [URL]) {
-        Importer.add(urls, from: "open")
-    }
-
     /// Clicking the Dock icon opens the library, like any Mac app's main window. Capturing stays on ⇧⌘4,
     /// and the Dock icon's right-click menu has every capture option.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -111,14 +102,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         statusMenu?.dockMenu()
-    }
-
-    static func toggleRecording() {
-        if Recorder.shared.isRecording {
-            Recorder.shared.stop()
-        } else {
-            CaptureController.shared.start(.area, for: .recording)
-        }
     }
 
     // MARK: Launch steps
@@ -139,26 +122,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .receive(on: RunLoop.main)
             .sink { shots in NSApp.dockTile.badgeLabel = shots.isEmpty ? nil : "\(shots.count)" }
             .store(in: &bag)
-    }
-
-    /// While recording, the menu bar icon turns into a red stop button.
-    private func observeRecordingIcon() {
-        Recorder.shared.$startedAt
-            .receive(on: RunLoop.main)
-            .sink { [weak self] started in self?.showRecordingIcon(started != nil) }
-            .store(in: &bag)
-    }
-
-    private func showRecordingIcon(_ recording: Bool) {
-        guard let button = statusItem?.button else { return }
-        if recording {
-            let config = NSImage.SymbolConfiguration(paletteColors: [.white, .systemRed])
-            button.image = NSImage(systemSymbolName: "stop.circle.fill", accessibilityDescription: "Stop recording")?
-                .withSymbolConfiguration(config)
-            button.image?.isTemplate = false
-        } else {
-            button.image = NSImage(systemSymbolName: Self.stackSymbol, accessibilityDescription: "Stackling")
-        }
     }
 
     /// The native thumbnail delays saving the file and would double up with our stack.
@@ -247,7 +210,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             keys.unregister(.four)
             if !NativeShortcuts.areaShortcutEnabled { NativeShortcuts.setAreaShortcut(enabled: true) }
         }
-        keys.register(.seven) { Self.toggleRecording() }
         keys.register(.eight) { CaptureController.shared.start(.window) }
         keys.register(.nine) { CaptureController.shared.captureFullScreen() }
         Log.keys.notice("shortcuts.applied area=\(takeOver ? "stackling" : "macos", privacy: .public) permitted=\(permitted)")

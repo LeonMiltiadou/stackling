@@ -1,14 +1,11 @@
 import AppKit
-import Quartz
 import SwiftUI
 
-/// The library's grid, built on AppKit's collection view so it behaves like Finder and Photos: clicks
-/// select at once, drag a box to select several, ⌘A, arrow keys, Space for Quick Look, Return to open,
-/// ⌘⌫ to trash (⌘Z puts it back), ⌘C to copy, and dragging out takes everything selected.
+/// The recent tray's grid: clicks select, Return opens, ⌘C copies, and dragging out takes the selection.
 struct LibraryGrid: NSViewRepresentable {
     let items: [LibraryIndex.Item]
     @Binding var selection: Set<URL>
-    /// Something happened worth a word in the header, e.g. "Moved 3 to the Trash".
+    /// Something happened worth a word in the header, e.g. "Copied 3 shots".
     let notify: (String) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -105,12 +102,11 @@ struct LibraryGrid: NSViewRepresentable {
             (grid?.selectionIndexPaths ?? []).sorted().compactMap { items.indices.contains($0.item) ? items[$0.item] : nil }
         }
 
-        /// The grid's selection changed, by a click, a key or code: tell SwiftUI (and Quick Look).
+        /// The grid's selection changed, by a click, a key or code: tell SwiftUI.
         func selectionChanged() {
             guard !syncing, let grid else { return }
             let urls = Set(grid.selectionIndexPaths.compactMap { items.indices.contains($0.item) ? items[$0.item].url : nil })
             if urls != parent.selection { parent.selection = urls }
-            if QLPreviewPanel.sharedPreviewPanelExists(), QLPreviewPanel.shared().isVisible { QLPreviewPanel.shared().reloadData() }
         }
 
         // Data source
@@ -150,7 +146,7 @@ struct LibraryGrid: NSViewRepresentable {
 
         func collectionView(_ collectionView: NSCollectionView, draggingSession session: NSDraggingSession,
                             endedAt screenPoint: NSPoint, dragOperation operation: NSDragOperation) {
-            // Any finished drag counts as a use. Drops onto a sidebar folder file the shot, and filed shots are never cleared anyway.
+            // Any finished drag counts as a use. A shot already in a folder is never cleared.
             if !operation.isEmpty { dragged.forEach { Usage.used($0, how: "library-drag") } }
             Log.library.info("library.drag count=\(self.dragged.count) operation=\(operation.rawValue)")
             if !operation.isEmpty { ActivityLog.record(.libraryDrag, ["count": dragged.count]) }
@@ -166,14 +162,6 @@ struct LibraryGrid: NSViewRepresentable {
             open(first)
         }
 
-        func trashSelection() {
-            let chosen = selectedItems
-            guard !chosen.isEmpty else { return }
-            LibraryActions.trash(chosen, undo: grid?.window?.undoManager)
-            parent.selection = []
-            parent.notify("Moved \(chosen.count == 1 ? "1 shot" : "\(chosen.count) shots") to the Trash · ⌘Z to put back")
-        }
-
         func copySelection() {
             let chosen = selectedItems
             guard !chosen.isEmpty else { return }
@@ -181,17 +169,14 @@ struct LibraryGrid: NSViewRepresentable {
         }
 
         func menu(for chosen: [LibraryIndex.Item]) -> NSMenu {
-            LibraryMenu.make(for: chosen, trash: { [weak self] in self?.trashSelection() },
-                             notify: { [weak self] in self?.parent.notify($0) })
+            LibraryMenu.make(for: chosen, notify: { [weak self] in self?.parent.notify($0) })
         }
-
-        var previewURLs: [URL] { selectedItems.compactMap { Export.url(for: $0.url) } }
     }
 }
 
 // MARK: - The collection view
 
-/// Adds the keys, double-click, right-click and Quick Look that a Finder-like grid needs.
+/// Adds the keys, double-click and right-click the recent tray's grid needs.
 final class LibraryCollectionView: NSCollectionView {
     weak var coordinator: LibraryGrid.Coordinator?
 
@@ -212,27 +197,17 @@ final class LibraryCollectionView: NSCollectionView {
     }
 
     override func keyDown(with event: NSEvent) {
-        let command = event.modifierFlags.contains(.command)
         switch event.keyCode {
         case KeyCode.returnKey, KeyCode.enter: coordinator?.openSelection()
-        case KeyCode.space: toggleQuickLook()
-        case KeyCode.delete where command, KeyCode.forwardDelete: coordinator?.trashSelection()
         case KeyCode.escape:
             deselectAll(nil)
             coordinator?.selectionChanged()
         default:
-            // Typing a word in the grid starts a search, as in Finder's type-to-select but for the words inside.
-            if event.modifierFlags.isDisjoint(with: [.command, .control, .option]),
-               let typed = event.characters, !typed.isEmpty, typed.unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.contains($0) }) {
-                NotificationCenter.default.post(name: .libraryFocusSearch, object: typed)
-            } else {
-                super.keyDown(with: event)
-            }
+            super.keyDown(with: event)
         }
     }
 
     @objc func copy(_ sender: Any?) { coordinator?.copySelection() }
-    @objc func delete(_ sender: Any?) { coordinator?.trashSelection() }
 
     override func menu(for event: NSEvent) -> NSMenu? {
         let point = convert(event.locationInWindow, from: nil)
@@ -246,41 +221,6 @@ final class LibraryCollectionView: NSCollectionView {
         return coordinator.menu(for: coordinator.selectedItems)
     }
 
-    // Quick Look
-
-    private func toggleQuickLook() {
-        guard let panel = QLPreviewPanel.shared() else { return }
-        if !panel.isVisible { ActivityLog.record(.libraryQuickLook) }
-        if panel.isVisible { panel.orderOut(nil) } else { panel.makeKeyAndOrderFront(nil) }
-    }
-
-    override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
-
-    override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
-        panel.dataSource = self
-        panel.delegate = self
-    }
-
-    override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
-        panel.dataSource = nil
-        panel.delegate = nil
-    }
-}
-
-extension LibraryCollectionView: QLPreviewPanelDataSource, QLPreviewPanelDelegate {
-    func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int { coordinator?.previewURLs.count ?? 0 }
-
-    func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> QLPreviewItem! {
-        guard let urls = coordinator?.previewURLs, urls.indices.contains(index) else { return nil }
-        return urls[index] as NSURL
-    }
-
-    /// Arrow keys and Space keep working while Quick Look is up.
-    func previewPanel(_ panel: QLPreviewPanel!, handle event: NSEvent!) -> Bool {
-        guard event.type == .keyDown else { return false }
-        keyDown(with: event)
-        return true
-    }
 }
 
 // MARK: - One tile

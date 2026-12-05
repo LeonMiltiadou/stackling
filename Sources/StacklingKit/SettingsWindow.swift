@@ -53,68 +53,10 @@ final class SettingsModel: ObservableObject {
         set { AppSettings.copyOnCapture = newValue; changed("copyOnCapture", newValue) }
     }
 
-    var showKeystrokes: Bool {
-        get { AppSettings.showKeystrokes }
-        set {
-            AppSettings.showKeystrokes = newValue
-            // Ask for the permission now, not in the middle of someone's first recording.
-            if newValue { _ = KeystrokeOverlay.hasPermission(prompt: true) }
-            changed("showKeystrokes", newValue)
-        }
-    }
-
-    // Jev
-
-    @Published var jevConnected = Jev.isConfigured
-    var jevProvider: String { JevKey.provider()?.name ?? "" }
-
-    func saveJevKey(_ key: String) {
-        guard !key.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-        JevKey.save(key)
-        jevConnected = Jev.isConfigured
-        changed("jevKey", "saved")
-    }
-
-    func removeJevKey() {
-        JevKey.remove()
-        jevConnected = false
-        changed("jevKey", "removed")
-    }
-
-    var jevAutoFile: Bool {
-        get { AppSettings.jevAutoFile }
-        set { AppSettings.jevAutoFile = newValue; changed("jevAutoFile", newValue) }
-    }
-
-    var jevCheckSecrets: Bool {
-        get { AppSettings.jevCheckSecrets }
-        set { AppSettings.jevCheckSecrets = newValue; changed("jevCheckSecrets", newValue) }
-    }
-
-    var jevDescribePictures: Bool {
-        get { AppSettings.jevDescribePictures }
-        set { AppSettings.jevDescribePictures = newValue; changed("jevDescribePictures", newValue) }
-    }
-
-    var canDescribePictures: Bool { jevConnected && PictureDescriber.isAvailable }
-
     var activityLog: Bool {
         get { UserDefaults.standard.bool(forKey: DefaultsKey.activityLog) }
         set { UserDefaults.standard.set(newValue, forKey: DefaultsKey.activityLog); changed("activityLog", newValue) }
     }
-
-    var jevSpotJunk: Bool {
-        get { AppSettings.jevSpotJunk }
-        set { AppSettings.jevSpotJunk = newValue; changed("jevSpotJunk", newValue) }
-    }
-
-    var claudeModel: String {
-        get { AppSettings.claudeModel }
-        set { AppSettings.claudeModel = newValue; changed("claudeModel", newValue) }
-    }
-
-    /// Where Claude Code was found, for the Library tab. Looked up once per window.
-    lazy var claudePath: String? = ClaudeCode.executable()?.path
 
     var takeOverArea: Bool {
         get { AppSettings.takeOverArea }
@@ -150,11 +92,6 @@ final class SettingsModel: ObservableObject {
     var cleanupUntouchedDays: Int {
         get { AppSettings.cleanupUntouchedDays }
         set { AppSettings.cleanupUntouchedDays = newValue; changed("cleanupUntouchedDays", newValue) }
-    }
-
-    var tidyAction: Library.TidyAction {
-        get { AppSettings.tidyAction }
-        set { AppSettings.tidyAction = newValue; changed("tidyAction", newValue.rawValue) }
     }
 
     var savesToLibrary: Bool { saveFolder.standardizedFileURL == Library.root.standardizedFileURL }
@@ -225,14 +162,6 @@ private struct SettingsView: View {
             }
 
             Section {
-                Toggle("Show shortcuts I press in recordings", isOn: Binding(get: { model.showKeystrokes }, set: { model.showKeystrokes = $0 }))
-            } header: {
-                Text("Recording")
-            } footer: {
-                Text("Shortcuts and keys like ⇧⌘P, ⎋ and ↩ appear as key caps at the bottom of area and full-screen recordings. Plain typing is never shown. Needs the Accessibility permission.")
-            }
-
-            Section {
                 Toggle("Keep an activity log on this Mac", isOn: Binding(get: { model.activityLog }, set: { model.activityLog = $0 }))
                 Button("Show Activity Log in Finder") { NSWorkspace.shared.activateFileViewerSelecting([ActivityLog.fileURL]) }
                     .disabled(!FileManager.default.fileExists(atPath: ActivityLog.fileURL.path))
@@ -273,7 +202,7 @@ private struct SettingsView: View {
             } header: {
                 Text("Where shots go")
             } footer: {
-                Text("The Stackling Library is Pictures › Stackling. New shots land at the top level; folders you file them into are yours and never tidied.")
+                Text("The Stackling Library is Pictures › Stackling. New shots stay at the top level, where cleanup can see them. Shots already in folders stay where they are.")
             }
 
             Section {
@@ -289,41 +218,12 @@ private struct SettingsView: View {
                     Text("Go after 30 days").tag(30)
                     Text("Stay").tag(0)
                 }
-                Picker("They go to", selection: Binding(get: { model.tidyAction }, set: { model.tidyAction = $0 })) {
-                    Text("The Trash").tag(Library.TidyAction.trash)
-                    Text("Monthly Archive folders").tag(Library.TidyAction.archive)
-                }
-                .disabled(model.cleanupUsedDays == 0 && model.cleanupUntouchedDays == 0)
                 Button("Move Desktop Screenshots Into the Library…") { Library.offerToClearDesktop(store: .shared) }
             } header: {
                 Text("Clearing out")
             } footer: {
-                Text("Only loose shots at the top of the library are cleared. Anything you've filed, edited, pinned or kept (press K on a card) stays, as does anything still on the stack. See what's going next under Leaving Soon in the library. The Trash keeps things for 30 days.")
+                Text("Only loose shots at the top of the library go to the Trash. Anything in a folder, anything edited, and anything still on the stack stays. The Trash keeps things for 30 days.")
             }
-
-            Section {
-                LabeledContent("Claude Code") {
-                    if let path = model.claudePath {
-                        Label(displayPath(URL(fileURLWithPath: path)), systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Link("Not installed. Get it", destination: URL(string: "https://claude.com/claude-code")!)
-                    }
-                }
-                Picker("Model", selection: Binding(get: { model.claudeModel }, set: { model.claudeModel = $0 })) {
-                    Text("Haiku (fastest)").tag("haiku")
-                    Text("Sonnet (best names)").tag("sonnet")
-                    Text("Opus").tag("opus")
-                }
-                Button("Tidy with Claude…") { GroomWindowController.show() }
-                    .disabled(model.claudePath == nil)
-            } header: {
-                Text("Claude")
-            } footer: {
-                Text("Claude looks at your loose screenshots and suggests a name and a folder for each. You review everything before anything moves. Card menus also have Name with Claude.")
-            }
-
-            JevSettings(model: model)
         }
         .formStyle(.grouped)
     }
@@ -337,15 +237,6 @@ private struct SettingsView: View {
                     shortcut(key.label, key.summary)
                 }
                 Toggle("Use Stackling for \(HotKeys.Key.four.label)", isOn: Binding(get: { model.takeOverArea }, set: { model.takeOverArea = $0 }))
-            }
-            Section {
-                ForEach(CardKeys.reference, id: \.keys) { row in
-                    shortcut(row.keys, row.summary)
-                }
-            } header: {
-                Text("While pointing at a card")
-            } footer: {
-                Text("These only work while your mouse is on a card and has moved in the last few seconds, so they never get in the way of your typing.")
             }
         }
         .formStyle(.grouped)
@@ -364,47 +255,5 @@ private struct SettingsView: View {
     private func displayPath(_ url: URL) -> String {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         return url.path.hasPrefix(home) ? "~" + url.path.dropFirst(home.count) : url.path
-    }
-}
-
-/// Settings › Library › Jev: a key (kept in the Keychain) and a switch for each thing Jev helps with.
-private struct JevSettings: View {
-    @ObservedObject var model: SettingsModel
-    @State private var key = ""
-
-    var body: some View {
-        Section {
-            if model.jevConnected {
-                LabeledContent("Connected") {
-                    HStack(spacing: 8) {
-                        Label(model.jevProvider.isEmpty ? "Key saved" : "via \(model.jevProvider)", systemImage: "checkmark.circle.fill").foregroundStyle(.secondary)
-                        Button("Remove Key") { model.removeJevKey() }
-                    }
-                }
-            } else {
-                HStack {
-                    SecureField("TypeSafe or OpenRouter key", text: $key)
-                    Button("Save") { model.saveJevKey(key); key = "" }.disabled(key.isEmpty)
-                }
-            }
-            Toggle("File new shots into the right folder", isOn: Binding(get: { model.jevAutoFile }, set: { model.jevAutoFile = $0 }))
-                .disabled(!model.jevConnected)
-            Toggle(isOn: Binding(get: { model.jevDescribePictures }, set: { model.jevDescribePictures = $0 })) {
-                Text("Describe shots with no words")
-                Text(model.canDescribePictures || !model.jevConnected
-                     ? "Sends a small copy of the picture to a vision model, only when there are next to no words to go on."
-                     : "Needs an OpenRouter key.")
-            }
-            .padding(.leading, 20)
-            .disabled(!model.canDescribePictures || !model.jevAutoFile)
-            Toggle("Double-check Hide Secrets", isOn: Binding(get: { model.jevCheckSecrets }, set: { model.jevCheckSecrets = $0 }))
-                .disabled(!model.jevConnected)
-            Toggle("Spot junk when tidying", isOn: Binding(get: { model.jevSpotJunk }, set: { model.jevSpotJunk = $0 }))
-                .disabled(!model.jevConnected)
-        } header: {
-            Text("Jev")
-        } footer: {
-            Text("Jev makes quick yes-or-no and pick-one decisions, in well under a second for a fraction of a penny. It sees text, never the picture: the words in a shot, the app and window title it came from, and which of your filed shots it looks like (worked out on this Mac). Hide Secrets sends a masked description, never the secret itself. New shots are only filed when Jev is sure, and junk is only suggested: nothing is binned unless you tick it.")
-        }
     }
 }

@@ -6,8 +6,6 @@ enum CaptureFile {
     enum Kind: String {
         case screenshot = "Screenshot"
         case recording = "Screen Recording"
-        /// A picture pasted in with Paste to Stack.
-        case pasted = "Pasted Image"
     }
 
     /// The same names macOS uses: "Screenshot 2026-09-25 at 11.52.22.png", made unique if needed.
@@ -122,11 +120,8 @@ enum AppPaths {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent(bundleID, isDirectory: true)
     }
 
-    /// Flattened images and GIFs made for one shot. Created on demand.
+    /// Flattened images made for one shot. Created on demand.
     static func exports(for id: UUID) -> URL { folder(cache.appendingPathComponent("exports/\(id.uuidString)", isDirectory: true)) }
-
-    /// Recordings while they're still being written. Created on demand.
-    static var recordings: URL { folder(cache.appendingPathComponent("recordings", isDirectory: true)) }
 
     private static func folder(_ url: URL) -> URL {
         do {

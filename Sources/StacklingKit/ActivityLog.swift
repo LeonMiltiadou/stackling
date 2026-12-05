@@ -14,34 +14,20 @@ enum ActivityLog {
         case launch = "app.launch", quit = "app.quit", settingChanged = "settings.change"
         // Capturing
         case captureStart = "capture.start", captureDone = "capture.done", captureCancel = "capture.cancel"
-        case nativeCapture = "capture.native", recordStop = "record.stop", recordDiscard = "record.discard"
-        case imported = "stack.import", shotNew = "shot.new"
+        case nativeCapture = "capture.native", shotNew = "shot.new"
         // A card on the stack
-        case copy = "shot.copy", copyText = "shot.copy-text", copyGIF = "shot.copy-gif", copyPath = "shot.copy-path"
-        case drag = "shot.drag", edit = "shot.edit", preview = "shot.preview", pin = "shot.pin", keep = "shot.keep"
-        case dismiss = "shot.dismiss", trash = "shot.trash", file = "shot.file", share = "shot.share"
-        case moveTo = "shot.move-to", saveGIF = "shot.save-gif", nameWithClaude = "shot.name-claude"
-        case flatten = "shot.flatten", openInApp = "shot.open-in-app", reveal = "shot.reveal"
+        case copy = "shot.copy", drag = "shot.drag", edit = "shot.edit"
+        case dismiss = "shot.dismiss", trash = "shot.trash", flatten = "shot.flatten"
         // The stack itself
-        case copyAll = "stack.copy-all", fileAll = "stack.file-all", keepAll = "stack.keep-all", clear = "stack.clear"
+        case copyAll = "stack.copy-all", clear = "stack.clear"
         case expand = "stack.expand", collapse = "stack.collapse", unshrink = "stack.unshrink", moveStack = "stack.move"
         case restore = "stack.restore"
         // Editor
-        case hideSecrets = "editor.hide-secrets", editorUndo = "editor.undo", editorClose = "editor.close"
-        // Preview of a recording
-        case trim = "preview.trim", gifView = "preview.gif-view"
-        // Pins
-        case pinCopy = "pin.copy", pinClose = "pin.close", pinCloseAll = "pin.close-all"
+        case editorUndo = "editor.undo", editorClose = "editor.close"
         // Library
-        case libraryOpen = "library.open", librarySearch = "library.search", librarySection = "library.section"
-        case libraryOpenItem = "library.open-item", libraryQuickLook = "library.quick-look", libraryCopy = "library.copy"
-        case libraryDrag = "library.drag", libraryTrash = "library.trash", libraryUndo = "library.put-back"
-        case libraryKeep = "library.keep", libraryRename = "library.rename", libraryFile = "library.file"
-        case libraryAddToStack = "library.add-to-stack", folderNew = "library.folder-new"
-        case folderRename = "library.folder-rename", folderTrash = "library.folder-trash"
-        // Helpers
-        case tidyOpen = "tidy.open", tidyApply = "tidy.apply", autoFile = "autofile", cleanup = "cleanup"
-        case largeFile = "library.large-file"
+        case libraryOpen = "library.open", libraryOpenItem = "library.open-item", libraryCopy = "library.copy"
+        case libraryDrag = "library.drag", libraryAddToStack = "library.add-to-stack"
+        case cleanup = "cleanup", largeFile = "library.large-file"
         // What the stack did by itself, recorded only for Stackling Dev's checks
         case shrink = "stack.shrink", tuck = "stack.tuck", frame = "stack.frame", panelClick = "panel.click"
 

@@ -26,7 +26,7 @@ struct ActivityLogTests {
 
         let logged = try lines(at: url).filter { $0["probe"] as? String == probe || $0["version"] as? String == probe }
         #expect(logged.map { $0["e"] as? String } == ["app.launch", "shot.copy", "shot.dismiss"])
-        #expect((logged[0]["catalogue"] as? [String])?.contains("library.search") == true, "the catalogue lets a summary find unused features")
+        #expect((logged[0]["catalogue"] as? [String])?.contains("library.open") == true, "the catalogue lets a summary find unused features")
         #expect(logged[1]["via"] as? String == "key")
         #expect(logged[1]["age"] as? Int == 4)
         #expect(logged[2]["via"] == nil, "the key only applies inside via")

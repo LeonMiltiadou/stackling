@@ -42,17 +42,17 @@ final class ShotStore: ObservableObject {
     /// leave a card mid-slide over "3 more".
     var animates = true
 
-    /// A brand-new screenshot or recording. Also copies it if you've asked for that.
-    func addCapture(_ url: URL, created: Date = Date()) {
+    /// A brand-new screenshot. Also copies it if you've asked for that.
+    /// `copyOnCapture` overrides the setting, so a test can call this without touching the clipboard.
+    func addCapture(_ url: URL, created: Date = Date(), copyOnCapture: Bool? = nil) {
         guard add(url, created: created), let shot = shots.first(where: { $0.url == url }) else { return }
-        if AppSettings.copyOnCapture, Clipboard.write(shot: shot) {
+        if copyOnCapture ?? AppSettings.copyOnCapture, Clipboard.write(shot: shot) {
             shot.flashDone("Copied")
             Log.actions.info("copy file=\(url.lastPathComponent, privacy: .public) reason=copy-on-capture")
         }
         let source = CaptureSource.frontmost()
         Usage.noteSource(source, for: url)
         ActivityLog.record(.shotNew, Actions.activityDetails(for: shot).merging(["app": source?.app ?? ""]) { a, _ in a })
-        AutoFiler.consider(shot, source: source)
     }
 
     @discardableResult
@@ -84,17 +84,6 @@ final class ShotStore: ObservableObject {
             }
         }
         if count > 0 { Log.stack.notice("relocate count=\(count)") }
-    }
-
-    /// A folder was renamed: shots inside it follow.
-    func relocateFolder(from old: URL, to new: URL) {
-        let prefix = old.standardizedFileURL.path + "/"
-        var moves: [URL: URL] = [:]
-        for shot in shots + recent where shot.url.standardizedFileURL.path.hasPrefix(prefix) {
-            let rest = String(shot.url.standardizedFileURL.path.dropFirst(prefix.count))
-            moves[shot.url.standardizedFileURL] = new.appendingPathComponent(rest)
-        }
-        relocate(moves)
     }
 
     /// Drops dismissed entries for files that were tidied away.

@@ -47,7 +47,7 @@ print(f"\nStackling activity · {first:%d %b} → {last:%d %b} · {active_days} 
 
 # Captures
 done = by["capture.done"]
-modes = Counter(e.get("mode") + (" (recording)" if e.get("purpose") == "recording" else "") for e in done)
+modes = Counter(e.get("mode") or "?" for e in done)
 native = len(by["capture.native"])
 cancelled = len(by["capture.cancel"])
 total_caps = len(done) + native
@@ -65,16 +65,13 @@ if apps:
     print("  taken in: " + " · ".join(f"{a} {n}" for a, n in apps.most_common(6)))
 
 # What happens to each shot
-ACTIONS = {"shot.copy", "shot.copy-text", "shot.copy-gif", "shot.copy-path", "shot.drag", "shot.edit", "shot.preview",
-           "shot.pin", "shot.keep", "shot.dismiss", "shot.trash", "shot.file", "shot.share", "shot.move-to",
-           "shot.save-gif", "shot.name-claude", "shot.flatten", "shot.open-in-app", "shot.reveal"}
+ACTIONS = {"shot.copy", "shot.drag", "shot.edit", "shot.dismiss", "shot.trash", "shot.flatten"}
 new_ids = {e.get("shot") for e in by["shot.new"] if e.get("shot")}
 firsts = {}
 for e in events:
     sid = e.get("shot")
     if sid in new_ids and e["e"] in ACTIONS and sid not in firsts:
         firsts[sid] = e
-filed_auto = {e.get("shot") for e in by["autofile"] if e.get("outcome") == "filed"}
 if new_ids:
     outcome = Counter(firsts[s]["e"].removeprefix("shot.") if s in firsts else "nothing yet" for s in new_ids)
     print(f"\nFIRST THING DONE WITH A NEW SHOT  ({len(new_ids)} shots)")
@@ -102,26 +99,17 @@ if never:
 
 # A few closer looks
 lib_open = by["library.open"]
-if lib_open or by["library.search"]:
-    searches = by["library.search"]
-    empty = sum(1 for e in searches if e.get("results") == 0)
+if lib_open:
     how = Counter(e.get("via", "-") for e in lib_open)
-    print(f"\nLIBRARY  opened {len(lib_open)} ({' · '.join(f'{h} {c}' for h, c in how.most_common())})"
-          f" · {len(searches)} searches, {empty} found nothing")
+    print(f"\nLIBRARY  opened {len(lib_open)} ({' · '.join(f'{h} {c}' for h, c in how.most_common())})")
 sessions = by["editor.close"]
 if sessions:
     tools = Counter()
     for e in sessions:
         tools.update(e.get("tools", {}))
     hows = Counter(e.get("how") for e in sessions)
-    beautified = sum(1 for e in sessions if e.get("beautify"))
     print(f"EDITOR   {len(sessions)} sessions, left by {' · '.join(f'{h} {c}' for h, c in hows.most_common())}"
-          f" · beautify {beautified} · tools: {' · '.join(f'{t} {c}' for t, c in tools.most_common()) or 'none'}")
-auto = Counter(e.get("outcome") for e in by["autofile"])
-if auto:
-    conf = [e["confidence"] for e in by["autofile"] if "confidence" in e]
-    print(f"AUTO-FILE {' · '.join(f'{o} {c}' for o, c in auto.most_common())}"
-          + (f" · median confidence {statistics.median(conf):.0%}" if conf else ""))
+          f" · tools: {' · '.join(f'{t} {c}' for t, c in tools.most_common()) or 'none'}")
 cleared = sum(e.get("count", 0) for e in by["cleanup"])
 if cleared:
     print(f"CLEAN-UP cleared {cleared} shot(s)")

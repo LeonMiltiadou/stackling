@@ -141,12 +141,8 @@ final class CanvasView: NSView, NSMenuItemValidation {
         let p = point(event)
 
         switch model.tool {
-        case .select:
-            handleSelectClick(at: p, clickCount: event.clickCount)
         case .text:
             placeText(at: p)
-        case .counter:
-            placeCounter(at: p)
         default:
             // Drag an existing shape with ⌘ held, whatever tool is active.
             if event.modifierFlags.contains(.command), let hit = topHit(p) {
@@ -154,20 +150,6 @@ final class CanvasView: NSView, NSMenuItemValidation {
             } else {
                 beginShape(at: p)
             }
-        }
-    }
-
-    /// Selects what's under the click and gets ready to drag it. Double-clicking text edits it.
-    private func handleSelectClick(at p: CGPoint, clickCount: Int) {
-        guard let hit = topHit(p) else {
-            model.selection = nil
-            return
-        }
-        if clickCount == 2, hit.tool == .text {
-            model.selection = hit.id
-            beginEditing(hit.id, isNew: false)
-        } else {
-            beginMoving(hit, from: p)
         }
     }
 
@@ -181,13 +163,6 @@ final class CanvasView: NSView, NSMenuItemValidation {
         let a = Annotation(tool: .text, points: [p], color: model.color, width: model.strokeWidth)
         model.markup.items.append(a)
         beginEditing(a.id, isNew: true)
-    }
-
-    private func placeCounter(at p: CGPoint) {
-        model.checkpoint()
-        model.markup.items.append(Annotation(
-            tool: .counter, points: [p], color: model.color, width: model.strokeWidth, number: model.nextCounter()
-        ))
     }
 
     /// Starts a drag-drawn shape or freehand stroke at `p`.
@@ -277,7 +252,7 @@ final class CanvasView: NSView, NSMenuItemValidation {
             super.keyDown(with: event)
             return
         }
-        if let tool = Tool.allCases.first(where: { $0.key == key }) {
+        if let tool = Tool.offered.first(where: { $0.key == key }) {
             model.tool = tool
             return
         }

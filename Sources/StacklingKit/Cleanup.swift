@@ -4,7 +4,7 @@ import AppKit
 /// the "this is a screenshot" flag macOS sets). It moves and renames with the file, so there's no separate
 /// database to fall out of step.
 struct UsageNote: Codable, Equatable {
-    /// Copies, drags out, shares and pins: the ways a shot does its job.
+    /// Copies and drags out: the ways a shot does its job.
     var uses = 0
     var lastUsed: Date?
     /// You said to keep it: clean-up never touches it.
@@ -12,6 +12,23 @@ struct UsageNote: Codable, Equatable {
     /// The app and window it was taken in.
     var app: String?
     var window: String?
+}
+
+/// The app and window in front when a shot was taken. Window titles need Screen Recording, which capture already asks for.
+struct CaptureSource: Equatable, Sendable {
+    let app: String
+    let window: String
+
+    static func frontmost() -> CaptureSource? {
+        let me = ProcessInfo.processInfo.processIdentifier
+        let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        guard let window = info.first(where: {
+            ($0[kCGWindowLayer as String] as? Int) == 0 && ($0[kCGWindowOwnerPID as String] as? Int32) != me
+                && ($0[kCGWindowAlpha as String] as? Double ?? 1) > 0
+        }) else { return nil }
+        return CaptureSource(app: window[kCGWindowOwnerName as String] as? String ?? "",
+                             window: String((window[kCGWindowName as String] as? String ?? "").prefix(200)))
+    }
 }
 
 enum Usage {
@@ -38,7 +55,7 @@ enum Usage {
         write(note, to: url)
     }
 
-    /// The shot did its job: copied, dragged out, shared or pinned. Restarts its clean-up clock.
+    /// The shot did its job: copied or dragged out. Restarts its clean-up clock.
     static func used(_ url: URL, how: String, at date: Date = Date()) {
         update(url) { $0.uses += 1; $0.lastUsed = date }
         Log.library.debug("usage.used file=\(url.lastPathComponent, privacy: .public) how=\(how, privacy: .public)")
@@ -59,9 +76,9 @@ enum Usage {
 ///
 ///   copied or dragged out, then left alone  →  goes after `usedDays` (3) from the last use
 ///   never touched                           →  goes after `untouchedDays` (14) from when it was taken
-///   filed, edited, pinned, kept, or still on the stack  →  never touched
+///   in a folder, edited, or still on the stack  →  never touched
 ///
-/// "Goes" means the Trash (restorable for 30 days) or the monthly Archive, whichever you pick in Settings.
+/// "Goes" means the Trash, restorable for 30 days.
 @MainActor
 enum Cleanup {
     enum Reason: String, Hashable { case used, untouched }
@@ -72,7 +89,7 @@ enum Cleanup {
     }
 
     nonisolated private static let day: TimeInterval = 86_400
-    /// How far ahead "Leaving Soon" in the library looks.
+    /// How many days ahead the tray marks a shot as leaving soon.
     nonisolated static let soonDays = 2
 
     /// When a loose shot will be cleared, or nil if it stays. Pure, so the rules can be tested directly.
@@ -96,19 +113,18 @@ enum Cleanup {
         // Only ever the top of the Stackling library. If screenshots save somewhere else (the Desktop,
         // ~/Screenshots), those are your files, made before or outside Stackling: never cleared.
         guard let folder = cleanableFolder else { return Log.library.debug("cleanup.skipped reason=save-folder-outside-library") }
-        let spared = Set((store.shots.map(\.url) + PinWindow.pinnedFiles).map(\.standardizedFileURL))
+        let spared = Set(store.shots.map { $0.url.standardizedFileURL })
         let due = Library.looseCaptures(in: folder).filter { item in
             guard !spared.contains(item.url.standardizedFileURL), let plan = plan(for: item.url, created: item.created) else { return false }
             return plan.date <= now
         }
         guard !due.isEmpty else { return Log.library.debug("cleanup count=0") }
-        let action = AppSettings.tidyAction
         // Counted before they move: once in the Trash their notes can't be read here.
         let used = due.filter { Usage.read($0.url).uses > 0 }.count
         var done = 0
         for item in due {
             do {
-                try Library.tidyAway(item, action: action)
+                try Library.tidyAway(item)
                 done += 1
             } catch {
                 Log.library.error("cleanup.failed file=\(item.url.lastPathComponent, privacy: .public) error=\(error.localizedDescription, privacy: .public)")
@@ -116,8 +132,8 @@ enum Cleanup {
         }
         store.forget(due.map(\.url))
         LibraryIndex.shared.scheduleRescan()
-        Log.library.notice("cleanup count=\(done) failed=\(due.count - done) action=\(action.rawValue, privacy: .public)")
-        ActivityLog.record(.cleanup, ["count": done, "action": action.rawValue, "used": used])
+        Log.library.notice("cleanup count=\(done) failed=\(due.count - done)")
+        ActivityLog.record(.cleanup, ["count": done, "used": used])
     }
 
     /// The folder clean-up works in: the library's top level, and only while new shots save there.

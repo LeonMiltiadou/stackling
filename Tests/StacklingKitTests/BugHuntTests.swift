@@ -173,6 +173,11 @@ struct FilingRegressionTests {
 
 @MainActor
 struct EditorInteractionTests {
+    /// Approved cut: the editor offers arrow, rectangle, text, highlighter, and Redact, and not the removed tools.
+    @Test func theEditorOffersTheToolsThatStay() {
+        #expect(Tool.offered == [.arrow, .rect, .text, .highlighter, .redact])
+    }
+
     @Test func anEmptyGesturePreservesRedo() throws {
         let folder = try TempFolder()
         let model = try #require(EditorModel(shot: Shot(url: makePicture(in: folder))))

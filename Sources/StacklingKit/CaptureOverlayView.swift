@@ -96,8 +96,6 @@ final class CaptureOverlayView: NSView {
     private var lastDrag: CGPoint?
     private var hovered: (window: PickableWindow, rect: CGRect)?
 
-    private var recording: Bool { controller.purpose == .recording }
-
     /// Pixels in the frozen image per point in this view.
     private var pixelsPerPoint: CGFloat { CGFloat(frozen.image.width) / max(bounds.width, 1) }
 
@@ -189,18 +187,14 @@ final class CaptureOverlayView: NSView {
     private func drawOverlay(_ dirtyRect: NSRect) {
         if mode == .window, let h = hovered {
             drawWindowHighlight(h)
-            drawHint(recording
-                ? "Click a window to record it  ·  Space for area  ·  Esc to cancel"
-                : "Click a window to capture it  ·  ⌥ click for no shadow  ·  Space for area  ·  Esc to cancel")
+            drawHint("Click a window to capture it  ·  ⌥ click for no shadow  ·  Space for area  ·  Esc to cancel")
             return
         }
 
         if let sel = selection, sel.width > 0 || sel.height > 0 {
             drawSelection(sel)
         } else {
-            drawHint(recording
-                ? "Drag to record an area  ·  Click to record the whole screen  ·  Space for window  ·  Esc to cancel"
-                : "Drag to capture an area  ·  Space for window  ·  Esc to cancel")
+            drawHint("Drag to capture an area  ·  Space for window  ·  Esc to cancel")
         }
 
         if let m = mouse, !spaceHeld { drawLoupe(at: m) }
@@ -393,8 +387,6 @@ final class CaptureOverlayView: NSView {
         dragStart = nil
         selection = nil
         if sel.width < Self.minimumSelectionSide || sel.height < Self.minimumSelectionSide {
-            // A plain click records the whole screen.
-            if recording { controller.finishArea(frozen, pixelRect: pixelRect(bounds)); return }
             refresh()
             return
         }

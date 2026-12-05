@@ -6,7 +6,6 @@ struct EditorView: View {
     @ObservedObject var model: EditorModel
     let canvas: CanvasView
     let copy: () -> Void
-    let pin: () -> Void
     let flatten: () -> Void
     let done: () -> Void
 
@@ -36,9 +35,6 @@ struct EditorView: View {
             PaletteGroup(model: model, compact: compact)
             Divider().frame(height: 22)
             SizeGroup(model: model)
-            Divider().frame(height: 22)
-            BeautifyButton(model: model, compact: compact)
-            SecretsButton(model: model, compact: compact)
 
             Spacer(minLength: 8)
 
@@ -48,7 +44,6 @@ struct EditorView: View {
                 .disabled(!model.canRedo).help("Redo (⇧⌘Z)")
 
             Menu {
-                Button("Pin to Screen", action: pin)
                 Button("Save Edits Into Image", action: flatten)
                     .disabled(model.markup.isEmpty)
                 Divider()
@@ -86,7 +81,7 @@ private struct ToolsGroup: View {
     var body: some View {
         if compact {
             Menu {
-                ForEach(Tool.allCases) { tool in
+                ForEach(Tool.offered) { tool in
                     Button { model.tool = tool } label: { Label("\(tool.title) (\(tool.key.uppercased()))", systemImage: tool.symbol) }
                 }
             } label: {
@@ -96,7 +91,7 @@ private struct ToolsGroup: View {
             .help("Drawing tools")
         } else {
             HStack(spacing: 2) {
-                ForEach(Tool.allCases) { tool in
+                ForEach(Tool.offered) { tool in
                     Button {
                         model.tool = tool
                     } label: {
@@ -181,145 +176,6 @@ private struct SizeGroup: View {
                 .buttonStyle(.plain)
                 .help("\(size.title) (\(size.key))")
             }
-        }
-    }
-}
-
-/// Finds API keys, tokens, passwords, emails and card numbers in the screenshot and blacks them out.
-private struct SecretsButton: View {
-    @ObservedObject var model: EditorModel
-    let compact: Bool
-    @State private var working = false
-    @State private var result: String?
-
-    var body: some View {
-        Button {
-            Task { await run() }
-        } label: {
-            HStack(spacing: 5) {
-                if working {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Image(systemName: "lock.shield")
-                }
-                if let result {
-                    Text(result).foregroundStyle(.secondary)
-                } else if !compact {
-                    Text("Hide Secrets")
-                }
-            }
-        }
-        .disabled(working)
-        .help("Black out API keys, tokens, passwords, emails and card numbers. Check the result before sharing: it only finds what it can read.")
-    }
-
-    private func run() async {
-        working = true
-        let outcome = await model.redactSecrets()
-        working = false
-        switch outcome {
-        case .unreadable: ActivityLog.record(.hideSecrets, ["result": "unreadable"])
-        case let .done(hidden, spared): ActivityLog.record(.hideSecrets, ["hidden": hidden, "left-as-examples": spared])
-        }
-        result = outcome.message
-        try? await Task.sleep(for: .seconds(2.5))
-        result = nil
-    }
-}
-
-private struct BeautifyButton: View {
-    @ObservedObject var model: EditorModel
-    let compact: Bool
-    @State private var open = false
-
-    var body: some View {
-        Button {
-            open.toggle()
-        } label: {
-            Group {
-                if compact { Image(systemName: "sparkles") } else { Label("Beautify", systemImage: "sparkles") }
-            }
-            .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(model.markup.beautify.enabled ? Color.accentColor : Color.primary)
-        }
-        .buttonStyle(.bordered)
-        .popover(isPresented: $open, arrowEdge: .bottom) {
-            BeautifyPanel(model: model)
-        }
-        .help("Put it on a background, share-ready")
-    }
-}
-
-private struct BeautifyPanel: View {
-    @ObservedObject var model: EditorModel
-
-    /// Every background fits on one row.
-    private let columns = Array(repeating: GridItem(.fixed(34), spacing: 8), count: Beautify.backgrounds.count)
-
-    var body: some View {
-        let b = model.markup.beautify
-        VStack(alignment: .leading, spacing: 14) {
-            Toggle(isOn: Binding(
-                get: { b.enabled },
-                set: { on in model.updateBeautify { $0.enabled = on } }
-            )) {
-                Text("Background").font(.headline)
-            }
-            .toggleStyle(.switch)
-
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(Beautify.backgrounds.indices, id: \.self) { i in
-                    Button {
-                        model.updateBeautify { $0.background = i; $0.enabled = true }
-                    } label: {
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(LinearGradient(
-                                colors: Beautify.backgrounds[i].colors.map { Color(nsColor: $0) },
-                                startPoint: .topLeading, endPoint: .bottomTrailing
-                            ))
-                            .frame(width: 34, height: 34)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .strokeBorder(b.background == i && b.enabled ? Color.accentColor : Color.primary.opacity(0.15),
-                                                  lineWidth: b.background == i && b.enabled ? 2.5 : 1)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .help(Beautify.backgrounds[i].name)
-                }
-            }
-
-            Group {
-                LabeledSlider(title: "Padding", value: Binding(
-                    get: { b.padding },
-                    set: { v in model.updateBeautify(checkpoint: false) { $0.padding = v } }
-                ), range: 0.02...0.2, onEditingChanged: { if $0 { model.checkpoint() } })
-                LabeledSlider(title: "Corners", value: Binding(
-                    get: { b.corner },
-                    set: { v in model.updateBeautify(checkpoint: false) { $0.corner = v } }
-                ), range: 0...0.05, onEditingChanged: { if $0 { model.checkpoint() } })
-                Toggle("Shadow", isOn: Binding(
-                    get: { b.shadow },
-                    set: { on in model.updateBeautify { $0.shadow = on } }
-                ))
-            }
-            .disabled(!b.enabled)
-        }
-        .padding(16)
-        .frame(width: 320)
-    }
-}
-
-private struct LabeledSlider: View {
-    let title: String
-    @Binding var value: Double
-    let range: ClosedRange<Double>
-    let onEditingChanged: (Bool) -> Void
-
-    var body: some View {
-        HStack {
-            Text(title).frame(width: 60, alignment: .leading)
-            Slider(value: $value, in: range, onEditingChanged: onEditingChanged)
         }
     }
 }

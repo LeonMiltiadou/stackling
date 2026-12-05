@@ -52,6 +52,26 @@ struct CleanupTests {
     }
 }
 
+@MainActor
+struct CleanupSelectionTests {
+    /// Approved cut: cleanup must not select a file that already sits in a subfolder.
+    @Test func cleanupDoesNotSelectAFileInASubfolder() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let loose = root.appendingPathComponent("Screenshot loose.png")
+        let folder = root.appendingPathComponent("Bugs", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let filed = folder.appendingPathComponent("Screenshot filed.png")
+        let png = Data([0x89, 0x50, 0x4e, 0x47])
+        try png.write(to: loose)
+        try png.write(to: filed)
+        let selected = Library.looseCaptures(in: root).map { $0.url.standardizedFileURL }
+        #expect(selected.contains(loose.standardizedFileURL))
+        #expect(!selected.contains(filed.standardizedFileURL))
+    }
+}
+
 struct LibraryTileTests {
     @Test func defaultNamesDropTheDate() {
         func item(_ name: String) -> LibraryIndex.Item {
@@ -60,17 +80,5 @@ struct LibraryTileTests {
         #expect(item("Screenshot 2026-09-25 at 15.49.57").shortName == "Screenshot 15.49.57")
         #expect(item("Screen Recording 2026-09-25 at 09.01.02 (2)").shortName == "Screen Recording 09.01.02 (2)")
         #expect(item("checkout-bug").shortName == "checkout-bug")
-    }
-}
-
-@MainActor
-struct HideSecretsMessageTests {
-    @Test func saysWhatHappenedPlainly() {
-        typealias R = EditorModel.SecretsResult
-        #expect(R.unreadable.message == "Couldn't read the text")
-        #expect(R.done(hidden: 0, leftAsExamples: 0).message == "None found")
-        #expect(R.done(hidden: 0, leftAsExamples: 2).message == "None hidden · 2 looked like examples")
-        #expect(R.done(hidden: 3, leftAsExamples: 0).message == "Hid 3")
-        #expect(R.done(hidden: 2, leftAsExamples: 1).message == "Hid 2 · 1 left (looked like examples)")
     }
 }

@@ -34,6 +34,9 @@ enum Tool: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Tools the editor still offers. Older files can still carry the others, so those cases stay decodable.
+    static let offered: [Tool] = [.arrow, .rect, .text, .highlighter, .redact]
+
     var title: String {
         switch self {
         case .select: "Select"

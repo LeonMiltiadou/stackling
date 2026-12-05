@@ -31,8 +31,7 @@ plist() { /usr/libexec/PlistBuddy -c "$1" "$APP/Contents/Info.plist" }
 plist "Set :CFBundleIdentifier io.github.leonmiltiadou.stackling.dev"
 plist "Set :CFBundleName Stackling Dev"
 plist "Set :CFBundleDisplayName Stackling Dev"
-# Never offered in Open With, and never in the Dock, even for the moment before it starts.
-plist "Delete :CFBundleDocumentTypes"
+# Never in the Dock, even for the moment before it starts.
 plist "Add :LSBackgroundOnly bool true"
 # Ad-hoc only: a personal certificate would carry your name and team.
 codesign --force --sign - "$APP" 2>/dev/null
