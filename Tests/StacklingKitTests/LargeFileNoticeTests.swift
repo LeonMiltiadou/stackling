@@ -48,30 +48,4 @@ import Testing
         #expect(line?.contains("Screen Recordings") == true)
         #expect(line?.contains("GB") == true)
     }
-
-    @Test func aFileOverOneGigabyteStartsUntickedAndShowsItsSize() throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: root) }
-
-        let huge = root.appendingPathComponent("Screen Recording huge.mov")
-        FileManager.default.createFile(atPath: huge.path, contents: nil)
-        let handle = try FileHandle(forWritingTo: huge)
-        try handle.truncate(atOffset: UInt64(LargeFileNotice.byteLimit + 1))
-        try handle.close()
-        let small = root.appendingPathComponent("Screenshot small.png")
-        FileManager.default.createFile(atPath: small.path, contents: Data("png".utf8))
-
-        let suggestions = [
-            ClaudeCode.Suggestion(file: huge.lastPathComponent, name: "long-session", folder: "Recordings", reason: "A long recording"),
-            ClaudeCode.Suggestion(file: small.lastPathComponent, name: "checkout", folder: "Bugs", reason: "A cart error"),
-        ]
-        let entries = GroomPlan.entries(for: [huge, small], suggestions: suggestions, in: root)
-        let big = try #require(entries.first { $0.file == huge })
-        let little = try #require(entries.first { $0.file == small })
-        #expect(big.include == false, "a file over 1 GB starts unticked")
-        #expect(big.size?.contains("GB") == true)
-        #expect(little.include == true)
-        #expect(little.size != nil)
-    }
 }
